@@ -1,0 +1,15 @@
+{
+  "name": "LimpAttack",
+  "short_name": "LimpAttack",
+  "description": "Jogo 2D infantil onde a heroina Nala combate os maus-habitos usando o poder da higiene.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf6ec",
+  "theme_color": "#0f2b5c",
+  "icons": [
+    { "src": "assets/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "assets/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "assets/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "assets/apple-touch-icon.png", "type": "image/png", "sizes": "180x180" }
+  ]
+}
