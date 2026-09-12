@@ -8,6 +8,8 @@ Landing page estática do jogo [LimpAttack](https://github.com/joaobatis1a/limpa
 
 🔗 **Site no ar:** [limpattack.vercel.app](https://limpattack.vercel.app)
 
+![Captura de tela da landing page](docs/img/preview.png)
+
 O site fica dentro da pasta `dist/`.
 
 ## Como rodar localmente
