@@ -1,65 +1,57 @@
-# 🌐 LimpAttack — Landing Page
+# LimpAttack Landing Page
 
-Este repositório contém apenas a **landing page** (site de divulgação) do jogo **LimpAttack** — não é o jogo em si. É um site estático (HTML + CSS + JS puro), sem build, framework ou dependências pra instalar. ✨
+**Site de divulgação do jogo LimpAttack** · HTML · CSS · JavaScript
 
-🔗 **Site no ar:** [https://limpattack.vercel.app/](https://limpattack.vercel.app/)
+[![Site no ar](https://img.shields.io/badge/site-online-FBBF24?style=flat-square)](https://limpattack.vercel.app)
 
-O site em si fica dentro da pasta `dist/`.
+Landing page estática do jogo [LimpAttack](https://github.com/joaobatis1a/limpattack), com apresentação do jogo, trailer e link pra download. Não é o jogo em si, só HTML, CSS e JS puro, sem build nem dependências.
 
-## 🚀 Como rodar a landing page localmente
+🔗 **Site no ar:** [limpattack.vercel.app](https://limpattack.vercel.app)
 
-Você tem 3 opções, da mais simples pra mais "correta":
+O site fica dentro da pasta `dist/`.
 
-### 1️⃣ Opção 1 — Abrir direto no navegador (mais simples)
-Basta dar duplo clique no arquivo:
-```
-dist/index.html
-```
-Isso já funciona pra ver o layout, mas alguns navegadores bloqueiam certos recursos (como o vídeo do trailer) quando o site é aberto via `file://`. Se algo não funcionar, use a Opção 2. ⚠️
+## Como rodar localmente
 
-### 2️⃣ Opção 2 — Servidor local com Python (recomendado) ✅
-Se você tem Python instalado:
+Três opções, da mais simples pra mais completa:
+
+**1. Abrir direto no navegador**
+Dá duplo clique em `dist/index.html`. Funciona pra ver o layout, mas alguns navegadores bloqueiam recursos (como o vídeo do trailer) quando o site é aberto via `file://`.
+
+**2. Servidor local com Python (recomendado)**
 ```bash
 cd dist
 python3 -m http.server 8000
 ```
-Depois abra no navegador:
-```
-http://localhost:8000
-```
+Acesse `http://localhost:8000`.
 
-### 3️⃣ Opção 3 — Servidor local com Node.js
-Se preferir Node:
+**3. Servidor local com Node.js**
 ```bash
 cd dist
 npx serve
 ```
-Ele vai mostrar o endereço local (algo como `http://localhost:3000`) pra você abrir no navegador.
 
-## 🌐 Como publicar (colocar no ar)
+## Como publicar
 
-### GitHub Pages (grátis e simples) 🐙
-1. Suba o conteúdo da pasta `dist/` para um repositório no GitHub (pode ser a raiz do repositório ou usar a pasta `dist` como fonte).
-2. No repositório, vá em **Settings → Pages**.
-3. Em "Source", selecione a branch `main` e a pasta `/ (root)` (ou `/dist`, dependendo de como você organizou).
-4. Salve — em alguns minutos o site estará no ar em `https://SEU_USUARIO.github.io/NOME_DO_REPO/`. 🎉
+Qualquer serviço de hospedagem estática funciona (Vercel, Netlify, Cloudflare Pages, GitHub Pages), apontando pra pasta `dist/`.
 
-### Outras opções
-Qualquer serviço de hospedagem de site estático funciona: Vercel, Netlify, Cloudflare Pages, etc. Basta apontar o serviço para a pasta `dist/`.
-
-## 📁 Estrutura
+## Estrutura
 
 ```
 dist/
-├── index.html      → marcação (HTML) das seções da página
-├── styles.css      → todos os estilos (cores, layout, animações)
-├── script.js       → toda a interatividade (navbar, galeria, contadores, FAQ, trailer)
-├── assets/         → imagens do jogo e vídeo do trailer
-└── downloads/      → LimpAttack.exe e o Guia_Mentoria_LimpAttack_PC.pdf
+├── index.html      # marcação das seções da página
+├── styles.css      # estilos, layout e animações
+├── script.js       # navbar, galeria, contadores, FAQ, trailer
+├── assets/         # imagens do jogo e vídeo do trailer
+└── downloads/      # executável e guia em PDF
 ```
 
-📝 Para detalhes de onde editar textos, cores, downloads e a galeria, veja o README dentro da própria pasta [`dist/README.md`](dist/README.md) — ele já tem tudo isso documentado.
+Detalhes de onde editar textos, cores e a galeria estão em [`dist/README.md`](dist/README.md).
 
-## 📧 Contato
+## Autor
 
-Para mais informações, entre em contato por e-mail: **profissionalba1is1a@gmail.com**
+**João Batista da Silva Neto**
+Desenvolvedor Front-End
+
+- GitHub: [@joaobatis1a](https://github.com/joaobatis1a)
+- LinkedIn: [joao-batista-silva-neto](https://linkedin.com/in/joao-batista-silva-neto)
+- E-mail: [profissionalba1is1a@gmail.com](mailto:profissionalba1is1a@gmail.com)
