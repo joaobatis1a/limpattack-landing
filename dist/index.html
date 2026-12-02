@@ -333,9 +333,23 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .nspark.b{background:var(--claro);width:4px;height:4px;}
 @keyframes nspark{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
 .tmenu{display:none;margin-left:auto;align-items:center;gap:10px;--b:var(--amarelo);--w:3px;background:var(--azul);color:var(--amarelo);border:0;font-family:var(--pixel);font-weight:700;font-size:16px;padding:8px 12px;cursor:pointer;}
-.mpanel{--b:var(--amarelo);--s:var(--medio);--w:4px;position:fixed;left:16px;right:16px;top:calc(84px + env(safe-area-inset-top,0px));z-index:39;display:none;flex-direction:column;background:var(--noite);padding:10px 16px 16px;}
-.mpanel.open{display:flex;}
-.mpanel a{font-size:20px;font-weight:700;color:var(--claro);padding:12px 0;border-bottom:3px solid #173A5F;}
+/* menu do celular: o painel desce com um leve quique, os itens entram um a um e o fundo escurece; o ícone vira X */
+.tmenu .ico{position:relative;display:block;width:18px;height:14px;}
+.tmenu .ico svg{position:absolute;left:0;top:0;transition:opacity .2s ease,transform .3s cubic-bezier(.2,.9,.3,1.3);}
+.tmenu .ico .i-x{opacity:0;transform:scale(.3) rotate(-45deg);}
+.tmenu[aria-expanded="true"] .i-menu{opacity:0;transform:scale(.3) rotate(45deg);}
+.tmenu[aria-expanded="true"] .i-x{opacity:1;transform:none;}
+.mback{position:fixed;inset:0;z-index:38;background:rgba(10,26,48,.62);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s;}
+.mback.open{opacity:1;visibility:visible;transition-delay:0s;}
+.mpanel{--b:var(--amarelo);--s:var(--medio);--w:4px;position:fixed;left:16px;right:16px;top:calc(84px + env(safe-area-inset-top,0px));z-index:39;display:flex;flex-direction:column;background:var(--noite);padding:10px 16px 16px;visibility:hidden;opacity:0;transform:translateY(-18px) scale(.97);transform-origin:top center;pointer-events:none;transition:opacity .25s ease,transform .35s cubic-bezier(.2,.9,.3,1.25),visibility 0s linear .35s;}
+.mpanel.open{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition-delay:0s;}
+.mpanel a{font-size:20px;font-weight:700;color:var(--claro);padding:12px 0;border-bottom:3px solid #173A5F;opacity:0;transform:translateX(-14px);transition:opacity .25s ease,transform .3s ease,color .25s ease;}
+.mpanel.open a{opacity:1;transform:none;}
+.mpanel.open a:nth-child(1){transition-delay:.08s;}
+.mpanel.open a:nth-child(2){transition-delay:.14s;}
+.mpanel.open a:nth-child(3){transition-delay:.2s;}
+.mpanel.open a:nth-child(4){transition-delay:.26s;}
+@media (prefers-reduced-motion:reduce){.mpanel,.mpanel a,.mback,.tmenu .ico svg{transition:none;}}
 .mpanel a:last-child{border-bottom:0;}
 .mpanel a.active{color:var(--amarelo);}
 .navs a:focus-visible,.mpanel a:focus-visible,.tmenu:focus-visible{outline:3px dashed var(--amarelo);outline-offset:4px;}
@@ -485,9 +499,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <a href="#equipe" data-sec="equipe">Equipe</a>
       <a href="#faq" data-sec="faq">FAQ</a>
     </nav>
-    <button type="button" class="px tmenu" id="tmenu" aria-expanded="false" aria-controls="mpanel"><svg width="18" height="14" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="9" height="1" fill="#FEC834"/><rect x="0" y="3" width="9" height="1" fill="#FEC834"/><rect x="0" y="6" width="9" height="1" fill="#FEC834"/></svg>MENU</button>
+    <button type="button" class="px tmenu" id="tmenu" aria-expanded="false" aria-controls="mpanel"><span class="ico" aria-hidden="true"><svg class="i-menu" width="18" height="14" viewBox="0 0 9 7" shape-rendering="crispEdges"><rect x="0" y="0" width="9" height="1" fill="#FEC834"/><rect x="0" y="3" width="9" height="1" fill="#FEC834"/><rect x="0" y="6" width="9" height="1" fill="#FEC834"/></svg><svg class="i-x" width="18" height="14" viewBox="0 0 9 7" shape-rendering="crispEdges"><rect x="1" y="0" width="1" height="1" fill="#FEC834"/><rect x="2" y="1" width="1" height="1" fill="#FEC834"/><rect x="3" y="2" width="1" height="1" fill="#FEC834"/><rect x="4" y="3" width="1" height="1" fill="#FEC834"/><rect x="5" y="4" width="1" height="1" fill="#FEC834"/><rect x="6" y="5" width="1" height="1" fill="#FEC834"/><rect x="7" y="6" width="1" height="1" fill="#FEC834"/><rect x="7" y="0" width="1" height="1" fill="#FEC834"/><rect x="6" y="1" width="1" height="1" fill="#FEC834"/><rect x="5" y="2" width="1" height="1" fill="#FEC834"/><rect x="3" y="4" width="1" height="1" fill="#FEC834"/><rect x="2" y="5" width="1" height="1" fill="#FEC834"/><rect x="1" y="6" width="1" height="1" fill="#FEC834"/></svg></span>MENU</button>
   </div>
 </header>
+<div class="mback" id="mback" aria-hidden="true"></div>
 <nav class="mpanel px" id="mpanel" aria-label="Seções">
   <a href="#trailer" data-sec="trailer">Trailer</a>
   <a href="#sobre" data-sec="sobre">Sobre o jogo</a>
@@ -1071,7 +1086,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   $('cno').addEventListener('click', () => { window.scrollTo({ top: 0 }); });
 
   // ---------- NAVBAR: link da seção visível em amarelo, menu no celular ----------
-  const mpanel = $('mpanel'), tmenu = $('tmenu'), totop = $('totop');
+  const mpanel = $('mpanel'), tmenu = $('tmenu'), totop = $('totop'), mback = $('mback');
   let reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const navs = $('navs');
   const phone = window.matchMedia('(max-width: 759px)');
@@ -1130,8 +1145,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id === 'rodape' ? 'faq' : e.target.id); });
   }, { rootMargin: '-45% 0px -50% 0px' });
   ['inicio', 'trailer', 'sobre', 'equipe', 'faq', 'rodape'].forEach((id) => spy.observe($(id)));
-  const closeMenu = () => { mpanel.classList.remove('open'); tmenu.setAttribute('aria-expanded', 'false'); };
-  tmenu.addEventListener('click', () => { const open = !mpanel.classList.contains('open'); mpanel.classList.toggle('open', open); tmenu.setAttribute('aria-expanded', String(open)); });
+  const setMenu = (open) => { mpanel.classList.toggle('open', open); mback.classList.toggle('open', open); tmenu.setAttribute('aria-expanded', String(open)); };
+  const closeMenu = () => setMenu(false);
+  tmenu.addEventListener('click', () => setMenu(!mpanel.classList.contains('open')));
+  mback.addEventListener('click', closeMenu);
   mpanel.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mpanel.classList.contains('open')) { closeMenu(); tmenu.focus(); } });
   const toTop = (e) => { e.preventDefault(); window.scrollTo({ top: 0 }); closeMenu(); };
