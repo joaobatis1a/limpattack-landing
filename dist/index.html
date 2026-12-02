@@ -181,6 +181,10 @@ h2{margin:0;font-weight:700;font-size:64px;line-height:1;color:var(--amarelo);te
 .tiles i{position:absolute;width:64px;height:64px;background:#0E2440;transform:scale(1);transition:transform .16s steps(2);transition-delay:var(--d);}
 #s3.lit .tiles i{transform:scale(0);}
 @media (prefers-reduced-motion:reduce){.tiles i{transition:none;}}
+/* para quem pede menos movimento: botão que liga as animações */
+.motionbtn{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:46;--b:var(--noite);--s:var(--medio);--w:4px;border:0;background:var(--amarelo);color:var(--noite);font-family:var(--pixel);font-weight:700;font-size:16px;padding:10px 14px;margin:4px;cursor:pointer;}
+.motionbtn[hidden]{display:none!important;}
+.motionbtn:focus-visible{outline:3px dashed var(--claro);outline-offset:6px;}
 /* tela de PARABÉNS */
 .win{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;background:#9FD1F8 repeating-linear-gradient(rgba(14,36,64,.05) 0 2px,transparent 2px 6px);color:var(--noite);overflow:hidden;}
 #s3.won .win{display:flex;}
@@ -677,6 +681,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 </footer>
 </main>
 
+<button type="button" class="px motionbtn" id="motionbtn" hidden>Ativar animações</button>
+
 <button type="button" class="px totop" id="totop" aria-label="Voltar ao topo"><svg width="14" height="16" viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1" fill="#0E2440"/><rect x="2" y="1" width="3" height="1" fill="#0E2440"/><rect x="1" y="2" width="5" height="1" fill="#0E2440"/><rect x="0" y="3" width="7" height="1" fill="#0E2440"/><rect x="2" y="4" width="3" height="4" fill="#0E2440"/></svg>TOPO</button>
 
 <script>
@@ -1061,7 +1067,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   // ---------- NAVBAR: link da seção visível em amarelo, menu no celular ----------
   const mpanel = $('mpanel'), tmenu = $('tmenu'), totop = $('totop');
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const navs = $('navs');
   const phone = window.matchMedia('(max-width: 759px)');
   // faíscas em pixel saindo dos quatro cantos da peça
@@ -1146,7 +1152,32 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   new ResizeObserver(fit).observe(document.body);
 
   // quem pede menos movimento vê as animações paradas
-  $('all').classList.toggle('paused', reduce);
+  // quem pede menos movimento no sistema começa com tudo parado e pode ligar as animações pelo botão (a escolha fica salva)
+  const motionBtn = $('motionbtn');
+  const saved = () => { try { return localStorage.getItem('limpattack-animacoes') === '1'; } catch (e) { return false; } };
+  const save = (v) => { try { localStorage.setItem('limpattack-animacoes', v ? '1' : '0'); } catch (e) {} };
+  const enableMotion = () => {
+    reduce = false;
+    $('all').classList.remove('paused');
+    // remove as regras de "menos movimento" da folha de estilo, para voltarem as animações e transições
+    for (const sheet of document.styleSheets) {
+      try {
+        for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
+          const r = sheet.cssRules[i];
+          if (r.type === CSSRule.MEDIA_RULE && /prefers-reduced-motion/.test(r.conditionText || r.media.mediaText)) sheet.deleteRule(i);
+        }
+      } catch (e) { /* folha de outro domínio */ }
+    }
+    motionBtn.textContent = 'Pausar animações';
+    motionBtn.dataset.on = '1';
+  };
+  if (reduce) {
+    motionBtn.hidden = false;
+    if (saved()) enableMotion(); else $('all').classList.add('paused');
+    motionBtn.addEventListener('click', () => {
+      if (motionBtn.dataset.on) { save(false); location.reload(); } else { save(true); enableMotion(); }
+    });
+  }
 })();
 </script>
 </body>
