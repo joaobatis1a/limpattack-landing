@@ -1,11 +1,12 @@
 {
   "name": "LimpAttack",
   "short_name": "LimpAttack",
-  "description": "Jogo 2D infantil onde a heroina Nala combate os maus-habitos usando o poder da higiene.",
+  "description": "RPG sobre higiene para crianças de 6 a 10 anos. Ajude a raposa Nala a vencer os germes do Rei Mundiça.",
+  "lang": "pt-BR",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf6ec",
-  "theme_color": "#0f2b5c",
+  "background_color": "#0E2440",
+  "theme_color": "#0E2440",
   "icons": [
     { "src": "assets/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
     { "src": "assets/icon-192.png", "type": "image/png", "sizes": "192x192" },
