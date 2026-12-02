@@ -2,366 +2,1152 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LimpAttack</title>
-<meta name="description" content="Baixe grátis o LimpAttack: jogo 2D infantil onde a heroína Nala combate os maus-hábitos usando o poder da higiene.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<meta name="description" content="LimpAttack é um RPG em pixel art sobre higiene para crianças de 6 a 10 anos. Ajude a raposa Nala a vencer os germes do Rei Mundiça. Grátis para Windows.">
+<meta name="theme-color" content="#0E2440">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="LimpAttack">
+<meta property="og:title" content="LimpAttack: um RPG sobre higiene">
+<meta property="og:description" content="Ajude a raposa Nala a vencer os germes do Rei Mundiça. Para crianças de 6 a 10 anos, grátis para Windows.">
+<meta property="og:url" content="https://limpattack.vercel.app/">
+<meta property="og:image" content="https://limpattack.vercel.app/assets/icon-512.png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#0f2b5c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap">
+<style>
+/* Landing do LimpAttack: cada seção é um palco fixo de 1280px de largura, escalado para caber. Visual único, noturno. */
+:root{
+  --noite:#0E2440; --azul:#173A5F; --medio:#3675B8; --claro:#9FD1F8; --ceu:#65ACE4;
+  --amarelo:#FEC834; --creme:#FFF8E1;
+  --pixel:'Pixelify Sans', ui-monospace, monospace;
+  color-scheme:dark;
+}
+body{background:var(--noite);color:var(--creme);font-family:var(--pixel);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 32px;}
+a{color:inherit;text-decoration:none;}
+.wrap{max-width:1280px;margin:0 auto;position:relative;overflow:hidden;}
+.stage{width:1280px;position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:var(--noite);}
+#all.paused *{animation-play-state:paused!important;}
+.abs{position:absolute;}
+
+/* caixa pixelada: borda de sombras retas, cantos recortados em degrau, sombra em degrau */
+.px{--b:var(--amarelo);--s:transparent;--w:6px;box-shadow:0 calc(-1 * var(--w)) 0 0 var(--b),0 var(--w) 0 0 var(--b),calc(-1 * var(--w)) 0 0 0 var(--b),var(--w) 0 0 0 var(--b),var(--w) calc(2 * var(--w)) 0 0 var(--s),calc(2 * var(--w)) var(--w) 0 0 var(--s);}
+.blink{animation:blink 1s steps(1) infinite;}
+.flick{animation:blink 2.6s steps(1) infinite;}
+@keyframes blink{50%{opacity:0}}
+a.px:focus-visible,button.px:focus-visible{outline:3px dashed var(--medio);outline-offset:8px;}
+
+/* ---------- MUNDO DO HERO ---------- */
+.layer{position:absolute;left:0;top:0;width:1280px;height:880px;animation:scroll var(--dur) linear infinite;will-change:transform;}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-1280px)}}
+/* chão de grama: todas as camadas que andam têm largura que divide 240px, e andam 240px por ciclo, sem emenda */
+#all{--chao:#1E4A7A;--poeira:#9FD1F8;}
+.road{position:absolute;left:0;right:0;top:592px;height:288px;background:
+  linear-gradient(90deg,#1E4A7A 0 4px,transparent 4px) 0 0/24px 8px repeat-x,
+  linear-gradient(90deg,#1E4A7A 0 4px,transparent 4px) 12px 4px/40px 4px repeat-x,
+  linear-gradient(transparent 8px,#2A5A96 8px 14px,transparent 14px) 0 0/100% 100% no-repeat,
+  linear-gradient(90deg,#2A5A96 0 8px,transparent 8px) 0 26px/60px 4px repeat-x,
+  linear-gradient(90deg,#173A5F 0 6px,transparent 6px) 30px 40px/48px 4px repeat-x,
+  linear-gradient(90deg,#FEC834 0 4px,transparent 4px) 12px 20px/240px 4px repeat-x,
+  linear-gradient(90deg,#FFF8E1 0 4px,transparent 4px) 130px 34px/240px 4px repeat-x,
+  linear-gradient(transparent 8px,#1E4A7A 8px) 0 0/100% 100% no-repeat;
+  animation:grama .75s linear infinite;}
+@keyframes grama{to{background-position:-240px 0,-228px 4px,0 0,-240px 26px,-210px 40px,-228px 20px,-110px 34px,0 0}}
+.run{position:absolute;left:940px;top:496px;width:188px;height:124px;background:url(assets/nala_corre.png) 0 0/564px 124px no-repeat;image-rendering:pixelated;animation:run .42s steps(3) infinite;}
+@keyframes run{to{background-position:-564px 0}}
+.dust{position:absolute;background:var(--poeira);animation:puff .6s steps(4) infinite;animation-delay:var(--d);}
+@keyframes puff{0%{transform:translateX(0);opacity:1}100%{transform:translateX(-72px);opacity:0}}
+
+/* ---------- HERO (aprovado) ---------- */
+.nav{left:64px;right:64px;top:28px;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-weight:700;font-size:24px;color:var(--amarelo);}
+.links{display:flex;gap:32px;font-weight:500;font-size:19px;color:var(--claro);}
+.copy{left:64px;top:96px;width:680px;display:flex;flex-direction:column;gap:18px;}
+.tag{--b:var(--medio);--w:3px;align-self:flex-start;margin-left:3px;background:var(--azul);color:var(--amarelo);font-weight:600;font-size:18px;padding:6px 14px;}
+h1{margin:0;font-weight:700;font-size:104px;line-height:1;color:var(--amarelo);text-shadow:0 5px 0 #3675B8,0 10px 0 #3675B8,0 15px 0 #173A5F;}
+.lead{margin:8px 0 0;font-size:22px;font-weight:500;line-height:1.4;max-width:540px;}
+.name{--w:4px;left:74px;top:618px;z-index:3;background:var(--amarelo);color:var(--noite);font-weight:700;font-size:20px;padding:4px 14px;}
+.box{--s:var(--medio);left:70px;right:70px;top:656px;height:178px;box-sizing:border-box;background:var(--creme);display:flex;color:var(--noite);z-index:2;}
+.say{flex:1 1 0;min-width:0;padding:18px 26px;font-weight:500;font-size:28px;line-height:1.45;}
+.say b{font-weight:700;color:var(--medio);}
+.choices{flex:0 0 400px;border-left:6px solid var(--amarelo);padding:18px 28px;display:flex;flex-direction:column;justify-content:center;gap:20px;}
+.choice{--b:var(--noite);--w:4px;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 38px;font-weight:600;font-size:21px;}
+.choice.main{--s:var(--medio);background:var(--amarelo);font-weight:700;padding-left:14px;}
+
+/* ---------- TRAILER E DOWNLOAD (aprovado) ---------- */
+h2{margin:0;font-weight:700;font-size:64px;line-height:1;color:var(--amarelo);text-shadow:0 4px 0 #3675B8,0 8px 0 #173A5F;}
+.screen{--s:var(--medio);left:240px;top:300px;width:800px;height:450px;box-sizing:border-box;background:#0A1A30;background-image:repeating-linear-gradient(rgba(159,209,248,.06) 0 2px,transparent 2px 6px);z-index:2;display:flex;flex-direction:column;}
+.screen-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;}
+.play{--b:var(--noite);--s:var(--medio);--w:6px;width:112px;height:112px;background:var(--amarelo);display:flex;align-items:center;justify-content:center;}
+.screen-bar{height:44px;border-top:4px solid var(--azul);display:flex;align-items:center;gap:16px;padding:0 18px;color:var(--claro);font-size:16px;}
+.track{flex:1;height:10px;background:var(--azul);}
+.buy{--b:var(--noite);--s:var(--medio);--w:4px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--amarelo);color:var(--noite);font-weight:700;font-size:21px;padding:14px 18px;margin:4px;}
+.guide{--b:var(--claro);--w:3px;display:block;text-align:center;font-weight:600;font-size:16px;padding:8px 12px;margin:3px;color:var(--claro);}
+.note{margin:0;font-size:15px;line-height:1.4;color:var(--claro);}
+.note b{color:var(--creme);}
+.dlbar{--s:var(--medio);left:76px;right:76px;top:798px;height:100px;box-sizing:border-box;background:var(--creme);color:var(--noite);display:flex;align-items:center;gap:20px;padding:0 24px;}
+.dlbar .guide{--b:var(--noite);color:var(--noite);}
+.ic-seta{display:block;flex:0 0 auto;}
+.ic-seta .desce{animation:desce .9s steps(1) infinite;}
+@keyframes desce{0%{transform:translateY(0)}33%{transform:translateY(1px)}66%{transform:translateY(2px)}}
+.germ{position:absolute;left:610px;top:-126px;width:120px;height:120px;}
+.germ img{width:120px;height:120px;image-rendering:pixelated;animation:bob 1.2s steps(2,jump-none) infinite;}
+@keyframes bob{100%{transform:translateY(-4px)}}
+.atchim{position:absolute;left:-112px;top:4px;width:112px;height:40px;filter:drop-shadow(4px 4px 0 #3675B8);opacity:0;animation:atchim 4s steps(1) infinite;}
+.atchim-box{display:block;height:40px;box-sizing:border-box;background:var(--creme);color:var(--noite);font-weight:700;font-size:20px;line-height:20px;padding:10px 0;text-align:center;clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px),0 8px,4px 8px,4px 4px,8px 4px);}
+@keyframes atchim{0%,68%{opacity:0}70%,94%{opacity:1}96%,100%{opacity:0}}
+
+/* ---------- SOBRE O JOGO: batalha em tela cheia ---------- */
+/* faixa de explicações passando no topo: duas cópias, anda 50% e repete sem emenda */
+.ticker{left:0;top:0;width:1280px;height:50px;background:#0A1A30;border-bottom:4px solid var(--amarelo);overflow:hidden;z-index:6;}
+.ticker .belt{display:flex;width:max-content;animation:belt 36s linear infinite;}
+.ticker .belt span{display:flex;align-items:center;gap:22px;padding-right:22px;height:50px;white-space:nowrap;font-weight:700;font-size:20px;color:var(--amarelo);letter-spacing:1px;}
+.ticker .belt span i{display:block;width:10px;height:10px;background:var(--claro);}
+@keyframes belt{to{transform:translateX(-50%)}}
+.ehud,.phud{width:360px;box-sizing:border-box;background:var(--creme);color:var(--noite);padding:12px 16px;z-index:4;}
+.ehud{--s:var(--medio);left:70px;top:214px;}
+.phud{--s:var(--medio);left:770px;top:468px;}
+.hud-row{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:22px;}
+.hud-row small{font-size:16px;color:var(--medio);}
+.hpb{height:16px;background:var(--noite);margin-top:8px;padding:3px;box-sizing:border-box;display:flex;align-items:center;gap:8px;}
+.hpb::before{content:"HP";font-size:12px;font-weight:700;color:var(--amarelo);padding-left:2px;}
+.hpf{flex:1;height:10px;background:#0A1A30;}
+.hpf i{display:block;height:100%;width:100%;background:var(--amarelo);transition:width .7s steps(7);}
+.count{--b:var(--amarelo);--w:4px;right:68px;top:74px;background:var(--azul);color:var(--amarelo);font-weight:700;font-size:18px;padding:6px 14px;display:flex;align-items:center;gap:10px;z-index:4;}
+.count .pips{display:flex;gap:6px;}
+.count .pip{width:14px;height:14px;background:var(--noite);box-shadow:0 0 0 2px var(--amarelo);}
+.count .pip.on{background:var(--amarelo);}
+/* lutadores */
+.foe3{position:absolute;left:884px;top:184px;width:192px;height:192px;image-rendering:pixelated;z-index:3;}
+.foe3.enter{animation:enter3 .7s steps(7);}
+@keyframes enter3{from{transform:translateX(420px)}}
+.foe3.idle{animation:bob 1s steps(2,jump-none) infinite;}
+.foe3.flash{animation:blink .22s steps(1) 5;}
+.foe3.faint{animation:faint .7s steps(5) forwards;}
+@keyframes faint{to{transform:translateY(60px);opacity:0}}
+.foe3.lunge{animation:lunge3 .5s steps(4);}
+@keyframes lunge3{50%{transform:translate(-120px,60px)}}
+.nala3{position:absolute;left:252px;top:358px;width:256px;height:256px;image-rendering:pixelated;z-index:3;}
+.nala3.lunge{animation:lungeN .5s steps(4);}
+@keyframes lungeN{50%{transform:translate(110px,-50px)}}
+.nala3.hit{animation:blink .2s steps(1) 4;}
+.s3shake{animation:shake .35s steps(4) 2;}
+@keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}100%{transform:translateX(0)}}
+.floattxt{position:absolute;font-weight:700;font-size:30px;color:var(--claro);text-shadow:0 3px 0 #0A1A30;z-index:5;opacity:0;pointer-events:none;}
+.floattxt.go{animation:floatup 1.3s steps(8) forwards;}
+@keyframes floatup{0%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+.pop{position:absolute;left:0;right:0;top:254px;text-align:center;font-weight:700;font-size:84px;line-height:1;color:var(--amarelo);text-shadow:0 5px 0 #3675B8,0 10px 0 #173A5F;opacity:0;z-index:7;pointer-events:none;}
+.pop.show{animation:pop 1.4s steps(8) forwards;}
+@keyframes pop{0%{opacity:1;transform:scale(.6)}20%{transform:scale(1.1)}35%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1)}}
+.pop small{display:block;font-size:28px;margin-top:16px;color:var(--creme);text-shadow:0 3px 0 #0A1A30;}
+.bub{position:absolute;width:16px;height:16px;background:#fff;box-shadow:inset -5px -5px 0 0 #9FD1F8;z-index:5;animation:burst .8s steps(6) forwards;}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+/* caixa de diálogo da batalha */
+.bname{--w:4px;left:74px;top:620px;z-index:6;background:var(--amarelo);color:var(--noite);font-weight:700;font-size:20px;padding:4px 14px;}
+.bbox{--s:var(--medio);left:70px;right:70px;top:658px;height:176px;box-sizing:border-box;background:var(--creme);display:flex;color:var(--noite);z-index:5;}
+.bbox .say{font-size:27px;}
+.bbox .choices{flex-basis:470px;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;align-content:center;}
+.bbox button.choice{font-family:var(--pixel);border:0;background:var(--creme);color:var(--noite);text-align:left;cursor:pointer;margin:4px;font-size:19px;padding:10px 12px 10px 14px;}
+.bbox button.choice:hover:not(:disabled){background:#FFEFB0;}
+.bbox button.choice:disabled{opacity:.4;text-decoration:line-through;cursor:default;}
+.bbox .choice.main{grid-column:1 / -1;}
+.caret{display:inline-block;width:12px;height:22px;background:var(--medio);vertical-align:-3px;margin-left:4px;animation:blink .8s steps(1) infinite;}
+.head3s{left:64px;top:52px;display:flex;flex-direction:column;gap:14px;z-index:4;}
+.head3s h2{font-size:52px;}
+#s3:not(.m) #arenaM{display:none;}
+
+/* ---------- SOBRE em fundo claro, no tom da telinha do console ---------- */
+#s3{background:#9FD1F8 repeating-linear-gradient(rgba(14,36,64,.05) 0 2px,transparent 2px 6px);color:var(--noite);}
+#s3 .tag{--b:var(--noite);background:var(--noite);color:var(--amarelo);}
+#s3 h2{color:var(--noite);text-shadow:0 4px 0 #FEC834,0 8px 0 #3675B8;}
+#s3 .count{--b:var(--noite);top:44px;background:var(--noite);}
+#s3 .ehud,#s3 .phud{--b:var(--noite);}
+#s3 .hpb::before{color:var(--amarelo);}
+#s3 .bname{--b:var(--noite);background:var(--noite);color:var(--amarelo);}
+#s3 .bbox{--b:var(--noite);}
+#s3 .bbox button.choice{--b:var(--noite);}
+#s3 .pop{color:var(--amarelo);text-shadow:4px 0 0 #0E2440,-4px 0 0 #0E2440,0 4px 0 #0E2440,0 -4px 0 #0E2440,4px 4px 0 #0E2440,-4px 4px 0 #0E2440,4px -4px 0 #0E2440,-4px -4px 0 #0E2440,0 10px 0 #0E2440;}
+#s3 .pop small{color:var(--noite);text-shadow:none;}
+#s3 .floattxt{color:var(--noite);text-shadow:0 3px 0 #FFF8E1;}
+#s3 .bub{background:#FFF8E1;box-shadow:inset -5px -5px 0 0 #9FD1F8,0 0 0 3px #0E2440;}
+/* transição: grade de blocos escuros que some em diagonal ao entrar e volta ao sair */
+.tiles{position:absolute;inset:0;z-index:9;pointer-events:none;}
+.tiles i{position:absolute;width:64px;height:64px;background:#0E2440;transform:scale(1);transition:transform .16s steps(2);transition-delay:var(--d);}
+#s3.lit .tiles i{transform:scale(0);}
+@media (prefers-reduced-motion:reduce){.tiles i{transition:none;}}
+/* tela de PARABÉNS */
+.win{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;background:#9FD1F8 repeating-linear-gradient(rgba(14,36,64,.05) 0 2px,transparent 2px 6px);color:var(--noite);overflow:hidden;}
+#s3.won .win{display:flex;}
+.win-title{position:relative;font-weight:700;font-size:132px;line-height:1;color:var(--amarelo);text-shadow:5px 0 0 #0E2440,-5px 0 0 #0E2440,0 5px 0 #0E2440,0 -5px 0 #0E2440,5px 5px 0 #0E2440,-5px 5px 0 #0E2440,5px -5px 0 #0E2440,-5px -5px 0 #0E2440,0 14px 0 #0E2440;animation:wintitle 1s steps(2,jump-none) infinite;}
+@keyframes wintitle{100%{transform:translateY(-8px)}}
+.win-nala{position:relative;width:168px;height:208px;image-rendering:pixelated;animation:hop2 .5s steps(2) infinite;}
+@keyframes hop2{50%{transform:translateY(-24px)}}
+.win-text{position:relative;margin:0;font-size:28px;font-weight:600;max-width:640px;line-height:1.4;}
+.confetti i{position:absolute;top:-24px;width:12px;height:12px;animation:fall var(--t) steps(14) infinite;animation-delay:var(--d);}
+@keyframes fall{to{transform:translate(var(--sx),900px)}}
+#s3.m .win{gap:18px;padding:0 20px;}
+#s3.m .win-title{font-size:64px;text-shadow:3px 0 0 #0E2440,-3px 0 0 #0E2440,0 3px 0 #0E2440,0 -3px 0 #0E2440,3px 3px 0 #0E2440,-3px 3px 0 #0E2440,3px -3px 0 #0E2440,-3px -3px 0 #0E2440,0 8px 0 #0E2440;}
+#s3.m .win-nala{width:126px;height:156px;}
+#s3.m .win-text{font-size:21px;}
+
+/* ---------- EQUIPE: sala de créditos ---------- */
+.head4{left:64px;top:60px;display:flex;flex-direction:column;gap:16px;z-index:4;}
+.award{display:flex;align-items:center;gap:12px;font-size:20px;color:var(--claro);}
+.award b{color:var(--amarelo);}
+.floor4{position:absolute;left:0;right:0;top:560px;bottom:0;background:linear-gradient(#2A5A96 0 6px,transparent 6px) 0 0/100% 100% no-repeat,linear-gradient(90deg,#173A5F 0 32px,transparent 32px) 0 6px/64px 64px,#1E4A7A;}
+/* plaquinhas detalhadas: telhadinho em degrau, tábuas, pregos, foto com moldura e dois postes com grama */
+.plq{position:absolute;top:322px;width:220px;height:84px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;font-family:var(--pixel);}
+.plq .cap{position:absolute;left:-10px;right:-10px;top:-14px;height:8px;background:#3675B8;}
+.plq .cap::before{content:"";position:absolute;left:14px;right:14px;top:-6px;height:6px;background:#3675B8;}
+.plq .cap::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:#0A1A30;}
+.plq .leg{position:absolute;top:84px;width:12px;height:154px;background:#0A1A30;}
+.plq .leg::after{content:"";position:absolute;left:0;top:0;width:4px;height:100%;background:#173A5F;}
+.plq .leg.l{left:34px;} .plq .leg.r{right:34px;}
+.plq .tuft{position:absolute;top:226px;width:4px;height:12px;background:#2A5A96;}
+.plq .sign{--b:var(--amarelo);--w:4px;position:absolute;inset:0;background:repeating-linear-gradient(#173A5F 0 18px,#12304F 18px 21px);color:var(--claro);font-weight:700;font-size:19px;line-height:1.15;display:flex;align-items:center;gap:12px;text-align:left;padding:0 16px;}
+.plq .sign img{flex:0 0 48px;width:48px;height:48px;image-rendering:pixelated;box-shadow:0 0 0 3px #0E2440,0 0 0 5px #3675B8;}
+.plq .nail{position:absolute;width:6px;height:6px;background:#FFF8E1;box-shadow:inset -2px -2px 0 0 #9FD1F8;}
+.plq:hover .sign{background:repeating-linear-gradient(#1E4A7A 0 18px,#173A5F 18px 21px);}
+.plq[aria-pressed="true"] .sign,.plq[aria-pressed="true"]:hover .sign{--b:var(--creme);background:repeating-linear-gradient(#FEC834 0 18px,#E5AE1C 18px 21px);color:var(--noite);}
+.plq[aria-pressed="true"] .cap,.plq[aria-pressed="true"] .cap::before{background:var(--amarelo);}
+.plq[aria-pressed="true"] .board{animation:bob 1s steps(2,jump-none) infinite;}
+.plq .board{position:absolute;inset:0;}
+.plq:focus-visible{outline:3px dashed var(--amarelo);outline-offset:10px;}
+.plq .spark4{position:absolute;width:8px;height:8px;background:var(--amarelo);opacity:0;}
+.plq[aria-pressed="true"] .spark4{animation:blink .6s steps(1) infinite;opacity:1;}
+.walker{position:absolute;left:0;top:436px;width:188px;height:124px;z-index:3;transition:transform var(--t,1s) linear;}
+.walker .w-run{position:absolute;inset:0;background:url(assets/nala_corre.png) 0 0/564px 124px no-repeat;image-rendering:pixelated;animation:run .42s steps(3) infinite;display:none;}
+.walker.moving .w-run{display:block;}
+.walker.back .w-run{transform:scaleX(-1);}
+.walker .w-stand{position:absolute;left:50px;bottom:0;width:88px;height:132px;image-rendering:pixelated;}
+.walker.moving .w-stand{display:none;}
+.walker.hop .w-stand{animation:hop2 .4s steps(2) 2;}
+#s4 .bname{top:572px;}
+.tbox{--s:var(--medio);left:70px;right:70px;top:610px;height:170px;box-sizing:border-box;background:var(--creme);display:flex;color:var(--noite);z-index:5;}
+.tmain{flex:1 1 0;min-width:0;display:flex;align-items:center;}
+.tface{--b:var(--noite);--w:4px;flex:0 0 96px;width:96px;height:96px;margin:4px 0 4px 24px;background:var(--azul);}
+.tface img{display:block;width:96px;height:96px;image-rendering:pixelated;}
+.tbox .say{font-size:21px;line-height:1.4;padding:14px 22px;}
+.tbox .say .role{display:block;font-weight:700;color:var(--medio);font-size:18px;margin-bottom:4px;}
+.tbox .say .extra{display:inline-block;background:var(--amarelo);color:var(--noite);font-weight:700;font-size:16px;padding:2px 8px;margin-bottom:6px;}
+.tlinks{flex:0 0 260px;border-left:6px solid var(--amarelo);padding:14px 22px;display:flex;flex-direction:column;justify-content:center;gap:10px;}
+/* o que cada um fez: itens aparecendo um a um, com marcador quadrado */
+.feitos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:19px;font-weight:600;}
+.feitos li{display:flex;align-items:center;gap:10px;opacity:0;animation:appearL .3s steps(3) forwards;animation-delay:var(--d);}
+.feitos li::before{content:"";flex:0 0 10px;width:10px;height:10px;background:var(--amarelo);box-shadow:0 0 0 2px var(--noite);}
+@keyframes appearL{to{opacity:1}}
+/* botões das redes com a identidade de cada app, em versão pixel */
+.tlinks a.soc{--w:3px;display:flex;align-items:center;gap:10px;margin:3px;padding:6px 12px;font-weight:700;font-size:17px;color:#FFFFFF;}
+.tlinks a.soc:hover{filter:brightness(1.15);}
+.soc-gh{--b:#000000;background:#181717;}
+.soc-ig{--b:#5B1E8C;background:linear-gradient(45deg,#FEDA75 0 18%,#FA7E1E 18% 38%,#D62976 38% 60%,#962FBF 60% 82%,#4F5BD5 82%);text-shadow:0 2px 0 rgba(0,0,0,.35);}
+.soc-li{--b:#004182;background:#0A66C2;}
+
+/* EQUIPE no celular: placas em grade 2x2, Nala de frente, caixa embaixo */
+#s4.m .head4{left:16px;top:28px;width:388px;gap:10px;}
+#s4.m .head4 h2{font-size:32px;line-height:1.05;}
+#s4.m .tag{font-size:15px;padding:4px 10px;}
+#s4.m .award{font-size:16px;align-items:flex-start;}
+#s4.m .plq{width:188px;height:84px;}
+#s4.m .plq .leg,#s4.m .plq .tuft{display:none;}
+#s4.m .plq .sign{font-size:16px;gap:8px;padding:0 12px;}
+#s4.m .floor4{top:562px;}
+#s4.m .walker{top:438px;transform:translateX(116px)!important;transition:none;}
+#s4.m .bname{left:24px;top:604px;font-size:17px;}
+#s4.m .tbox{left:16px;right:16px;top:642px;height:auto;flex-direction:column;}
+#s4.m .tmain{align-items:flex-start;padding-top:14px;}
+#s4.m .tface{flex-basis:96px;margin:4px 0 0 18px;}
+#s4.m .tbox .say{font-size:17px;padding:8px 16px 14px;min-height:120px;}
+#s4.m .tbox .say .role{font-size:15px;}
+#s4.m .tbox .say .extra{font-size:14px;}
+#s4.m .tlinks{flex-basis:auto;border-left:0;border-top:6px solid var(--amarelo);flex-direction:row;flex-wrap:wrap;padding:12px 12px 14px;gap:6px;}
+#s4.m .tlinks a.soc{font-size:14px;padding:10px 8px;gap:6px;}
+#s4.m .tlinks a.soc svg{width:18px;height:18px;}
+#s4.m .feitos{font-size:16px;}
+
+/* ---------- SOBRE no celular: palco vertical de 420px, arena empilhada e botões grandes ---------- */
+#s3.m #arena{display:none;}
+#s3.m .head3s{left:16px;top:28px;width:388px;gap:10px;}
+#s3.m .head3s h2{font-size:32px;line-height:1.05;text-shadow:0 3px 0 #FEC834,0 6px 0 #3675B8;}
+#s3.m .tag{font-size:15px;padding:4px 10px;}
+#s3.m .count{right:auto;left:20px;top:160px;font-size:15px;padding:4px 10px;}
+#s3.m .ehud{left:20px;top:236px;width:200px;padding:8px 10px;}
+#s3.m .phud{left:226px;top:438px;width:178px;padding:8px 10px;}
+#s3.m .hud-row{font-size:16px;}
+#s3.m .hud-row small{font-size:12px;}
+#s3.m .foe3{left:236px;top:208px;width:128px;height:128px;}
+#s3.m .nala3{left:34px;top:336px;width:192px;height:192px;}
+#s3.m .pop{top:196px;font-size:44px;}
+#s3.m .pop small{font-size:18px;margin-top:10px;}
+#s3.m .floattxt{font-size:22px;}
+#s3.m .bname{left:24px;top:566px;font-size:17px;}
+#s3.m .bbox{left:16px;right:16px;top:604px;height:auto;flex-direction:column;}
+#s3.m .bbox .say{font-size:20px;padding:14px 16px;min-height:88px;}
+#s3.m .bbox .choices{flex-basis:auto;border-left:0;border-top:6px solid var(--amarelo);padding:14px 14px 16px;gap:10px;}
+#s3.m .bbox button.choice{font-size:17px;padding:12px 10px;min-height:48px;}
+/* ---------- NAVBAR: duas peças. No hero ficam unidas ao fundo; ao rolar, descolam e ganham caixa ---------- */
+html{scroll-behavior:smooth;scroll-padding-top:96px;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{padding-top:0!important;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:41;background:var(--noite);}
+.navs{position:fixed;z-index:40;left:0;right:0;top:calc(14px + env(safe-area-inset-top,0px));padding:0 max(16px,env(safe-area-inset-left,0px));pointer-events:none;}
+.navs .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:none;background:none;}
+.navs .navlogo,.navs .links{pointer-events:auto;--b:transparent;--s:transparent;--w:4px;position:relative;background:rgba(14,36,64,0);padding:8px 14px;margin:4px;}
+.navs.solid .navlogo,.navs.solid .links{--b:var(--amarelo);--s:var(--medio);background:var(--noite);transform:translateY(2px);}
+.navlogo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;color:var(--amarelo);text-shadow:0 3px 0 #3675B8;}
+.navlogo img{width:36px;height:36px;image-rendering:pixelated;}
+.navs .links{display:flex;align-items:center;gap:4px;}
+.navs .links a{position:relative;z-index:1;padding:7px 12px;font-weight:700;font-size:17px;color:var(--claro);transition:color .35s ease,background-color .25s ease;}
+.navs .links a[data-sec]:hover{color:var(--creme);}
+.navs .links a.active{color:var(--noite);}
+/* faixa amarela que desliza de um link para o outro */
+.navs .links .ind{position:absolute;z-index:0;left:0;top:0;width:0;height:0;background:var(--amarelo);opacity:0;pointer-events:none;transition:left .45s cubic-bezier(.4,0,.2,1),width .45s cubic-bezier(.4,0,.2,1),opacity .3s ease;}
+/* ao rolar, cada peça salta do fundo, a borda se desenha em degraus e solta faíscas; no topo ela cola de volta */
+.navs .soltar{animation:soltar .6s backwards;}
+.navs .colar{animation:colar .36s backwards;}
+@keyframes soltar{
+  0%{transform:translateY(0) scale(1);background-color:rgba(14,36,64,0);box-shadow:0 0 0 0 transparent,0 0 0 0 transparent,0 0 0 0 transparent,0 0 0 0 transparent,0 0 0 0 transparent,0 0 0 0 transparent;animation-timing-function:steps(4,end);}
+  35%{transform:translateY(-10px) scale(1.06);animation-timing-function:steps(2,end);}
+  70%{transform:translateY(4px) scale(.98);animation-timing-function:steps(2,end);}
+  100%{transform:translateY(var(--ty,2px)) scale(1);background-color:var(--noite);box-shadow:0 -4px 0 0 var(--amarelo),0 4px 0 0 var(--amarelo),-4px 0 0 0 var(--amarelo),4px 0 0 0 var(--amarelo),4px 8px 0 0 var(--medio),8px 4px 0 0 var(--medio);}
+}
+@keyframes colar{
+  0%{transform:translateY(var(--ty,2px));background-color:var(--noite);box-shadow:0 -4px 0 0 var(--amarelo),0 4px 0 0 var(--amarelo),-4px 0 0 0 var(--amarelo),4px 0 0 0 var(--amarelo),4px 8px 0 0 var(--medio),8px 4px 0 0 var(--medio);animation-timing-function:steps(3,end);}
+  45%{transform:translateY(-4px);animation-timing-function:steps(2,end);}
+  100%{transform:translateY(0);background-color:rgba(14,36,64,0);box-shadow:0 0 0 0 transparent,0 0 0 0 transparent,0 0 0 0 transparent,0 0 0 0 transparent,0 0 0 0 transparent,0 0 0 0 transparent;}
+}
+/* faíscas que saem dos cantos da peça quando ela solta */
+.nspark{position:absolute;z-index:3;width:6px;height:6px;background:var(--amarelo);pointer-events:none;animation:nspark .5s steps(4,end) forwards;}
+.nspark.b{background:var(--claro);width:4px;height:4px;}
+@keyframes nspark{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.tmenu{display:none;margin-left:auto;align-items:center;gap:10px;--b:var(--amarelo);--w:3px;background:var(--azul);color:var(--amarelo);border:0;font-family:var(--pixel);font-weight:700;font-size:16px;padding:8px 12px;cursor:pointer;}
+.mpanel{--b:var(--amarelo);--s:var(--medio);--w:4px;position:fixed;left:16px;right:16px;top:calc(84px + env(safe-area-inset-top,0px));z-index:39;display:none;flex-direction:column;background:var(--noite);padding:10px 16px 16px;}
+.mpanel.open{display:flex;}
+.mpanel a{font-size:20px;font-weight:700;color:var(--claro);padding:12px 0;border-bottom:3px solid #173A5F;}
+.mpanel a:last-child{border-bottom:0;}
+.mpanel a.active{color:var(--amarelo);}
+.navs a:focus-visible,.mpanel a:focus-visible,.tmenu:focus-visible{outline:3px dashed var(--amarelo);outline-offset:4px;}
+.wrap{scroll-margin-top:0;}
+@media (prefers-reduced-motion:reduce){.navs .navlogo,.navs .links,.navs .links a,.navs .links .ind,.navs .in{transition:none;}.navs .soltar,.navs .colar{animation:none;}.nspark{display:none;}}
+/* celular: logo e MENU. No hero ficam unidos ao fundo; ao rolar, a caixa solta aparece */
+@media (max-width:759px){
+  .navs{padding:0 12px;}
+  .navs .links{display:none;}
+  .navs .in{--b:transparent;--s:transparent;--w:4px;pointer-events:auto;box-sizing:border-box;padding:8px 12px;margin:0 auto;gap:12px;background:rgba(14,36,64,0);box-shadow:0 calc(-1 * var(--w)) 0 0 var(--b),0 var(--w) 0 0 var(--b),calc(-1 * var(--w)) 0 0 0 var(--b),var(--w) 0 0 0 var(--b),var(--w) calc(2 * var(--w)) 0 0 var(--s),calc(2 * var(--w)) var(--w) 0 0 var(--s);--ty:0px;}
+  .navs.solid .in{--b:var(--amarelo);--s:var(--medio);background:var(--noite);}
+  .navs .navlogo{pointer-events:auto;box-shadow:none!important;background:none!important;margin:0;padding:0;transform:none!important;}
+  .tmenu{display:flex;}
+  .navlogo{font-size:20px;}
+  .navlogo img{width:32px;height:32px;}
+}
+
+
+/* ---------- FAQ: lista pixelada que abre e fecha ---------- */
+.head5{left:64px;top:64px;display:flex;flex-direction:column;gap:16px;}
+.acc{left:190px;top:230px;width:900px;display:flex;flex-direction:column;gap:14px;}
+.acc-i{--b:var(--medio);--w:4px;margin:4px;background:var(--azul);transition:box-shadow .35s ease,background-color .35s ease;}
+.acc-i.open{--b:var(--amarelo);}
+.acc-q{width:100%;display:flex;align-items:center;gap:16px;padding:14px 18px;background:none;border:0;font-family:var(--pixel);font-size:20px;font-weight:700;color:var(--creme);text-align:left;cursor:pointer;}
+.acc-q{transition:color .25s ease;}
+.acc-q:hover{color:var(--amarelo);}
+.acc-i.open .acc-q{color:var(--amarelo);}
+.acc-q:focus-visible{outline:3px dashed var(--amarelo);outline-offset:-6px;}
+.acc-q svg{flex:0 0 20px;margin-left:auto;}
+.acc-q .mn{display:none;}
+.acc-i.open .acc-q .pl{display:none;}
+.acc-i.open .acc-q .mn{display:inline;}
+.acc-q .pl,.acc-q .mn{transition:opacity .25s ease;}
+.acc-a{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .45s cubic-bezier(.4,0,.2,1),opacity .35s ease,visibility 0s linear .45s;}
+.acc-a > div{overflow:hidden;min-height:0;}
+.acc-a p{margin:0;padding:0 18px 18px;font-size:18px;line-height:1.5;color:var(--claro);}
+.acc-i.open .acc-a{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s;}
+@media (prefers-reduced-motion:reduce){.acc-i,.acc-q,.acc-a{transition:none;}}
+#s5.m .head5{left:16px;top:28px;width:388px;gap:10px;}
+#s5.m .head5 h2{font-size:32px;line-height:1.05;text-shadow:0 3px 0 #3675B8,0 6px 0 #173A5F;}
+#s5.m .tag{font-size:15px;padding:4px 10px;}
+#s5.m .acc{left:16px;top:150px;width:380px;gap:10px;}
+#s5.m .acc-q{font-size:17px;padding:12px 14px;gap:10px;}
+#s5.m .acc-a p{font-size:16px;padding:0 14px 14px;}
+
+/* ---------- RODAPÉ: tela de CONTINUAR? de fliperama ---------- */
+#s6{background:#0A1A30;background-image:repeating-linear-gradient(rgba(159,209,248,.05) 0 2px,transparent 2px 5px);}
+.cframe{position:absolute;inset:20px;box-shadow:inset 0 0 0 4px #173A5F,inset 0 0 0 8px #0A1A30,inset 0 0 0 12px #173A5F;pointer-events:none;}
+.cont{left:0;right:0;top:56px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;}
+.ctitle{font-weight:700;font-size:84px;line-height:1;color:var(--amarelo);text-shadow:0 6px 0 #3675B8,0 12px 0 #173A5F;}
+.fim{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:140px;}
+.fim .go{font-weight:700;font-size:64px;line-height:1;color:var(--creme);text-shadow:0 6px 0 #3675B8;animation:blink 1.4s steps(1) infinite;}
+.fim .lives{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;letter-spacing:2px;color:var(--ceu);}
+.fim .lives svg{display:block;}
+.cdeco{position:absolute;z-index:1;color:var(--ceu);font-weight:700;font-size:15px;letter-spacing:2px;}
+.cdeco.l{left:56px;top:48px;}
+.cdeco.r{right:56px;top:48px;text-align:right;}
+.cdeco b{color:var(--amarelo);}
+.cspark{position:absolute;width:8px;height:8px;background:var(--amarelo);animation:blink 1.8s steps(1) infinite;animation-delay:var(--d);}
+.cspark.b{background:var(--claro);}
+.cchoices{display:flex;gap:24px;margin-top:6px;}
+.cbtn{--b:var(--noite);--s:var(--medio);--w:4px;display:flex;align-items:center;gap:12px;font-family:var(--pixel);font-weight:700;font-size:22px;padding:14px 22px;margin:4px;border:0;cursor:pointer;}
+.cbtn.yes{background:var(--amarelo);color:var(--noite);}
+.cbtn.no{--b:var(--claro);background:transparent;color:var(--claro);}
+.cbtn:focus-visible{outline:3px dashed var(--claro);outline-offset:8px;}
+.cbtn.yes .arrow{width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:12px solid var(--noite);animation:blink .8s steps(1) infinite;}
+.cscore{left:64px;right:64px;top:448px;display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:28px;border-top:4px dashed #173A5F;padding-top:24px;}
+.cscore h4{margin:0 0 8px;font-size:15px;letter-spacing:2px;color:var(--ceu);}
+.hs{font-weight:700;font-size:20px;color:var(--amarelo);line-height:1.5;}
+.hs span{color:var(--creme);}
+.clinks{display:flex;flex-wrap:wrap;gap:6px 18px;}
+.clinks a,.cmail a{font-size:17px;color:var(--claro);}
+.clinks a:hover,.cmail a:hover{color:var(--creme);}
+.cmail{display:flex;flex-direction:column;gap:4px;}
+.cmail small{font-size:14px;color:var(--ceu);}
+.ccopy{left:0;right:0;top:604px;text-align:center;font-size:14px;color:var(--ceu);letter-spacing:1px;}
+#s6.m .ctitle{font-size:46px;text-shadow:0 4px 0 #3675B8,0 8px 0 #173A5F;}
+#s6.m .cont{top:44px;}
+#s6.m .fim{min-height:104px;gap:10px;}
+#s6.m .fim .go{font-size:34px;text-shadow:0 4px 0 #3675B8;}
+#s6.m .cdeco{font-size:12px;}
+#s6.m .cdeco.l{left:32px;top:34px;}
+#s6.m .cdeco.r{right:32px;top:34px;}
+#s6.m .cchoices{flex-direction:column;gap:12px;width:360px;}
+#s6.m .cbtn{justify-content:center;font-size:19px;}
+#s6.m .cscore{left:44px;right:44px;top:440px;grid-template-columns:1fr;gap:20px;}
+#s6.m .cmail a{font-size:15px;word-break:break-all;}
+#s6.m .ccopy{top:auto;bottom:44px;padding:0 44px;line-height:1.5;}
+
+/* ---------- HERO no celular: palco vertical de 420px ---------- */
+#s1.m .copy{left:16px;top:84px;width:388px;gap:12px;}
+#s1.m h1{font-size:48px;text-shadow:0 3px 0 #3675B8,0 6px 0 #3675B8,0 9px 0 #173A5F;}
+#s1.m .tag{font-size:15px;padding:4px 10px;}
+#s1.m .lead{font-size:18px;max-width:388px;}
+#s1.m #moon{left:338px!important;top:84px!important;transform:scale(.5);transform-origin:0 0;}
+#s1.m .run{left:200px;}
+#s1.m .d1{left:204px!important;}
+#s1.m .d2{left:192px!important;}
+#s1.m .d3{left:212px!important;}
+#s1.m .name{left:20px;top:652px;font-size:17px;}
+#s1.m .box{left:16px;right:16px;top:690px;height:auto;flex-direction:column;}
+#s1.m .say{font-size:19px;padding:14px 16px;}
+#s1.m .choices{flex-basis:auto;border-left:0;border-top:6px solid var(--amarelo);padding:14px 14px 16px;gap:14px;}
+#s1.m .choice{font-size:18px;}
+
+/* ---------- TRAILER no celular ---------- */
+#s2.m .t2head{left:16px!important;top:76px!important;gap:14px!important;}
+#s2.m .t2head h2{font-size:36px;text-shadow:0 3px 0 #3675B8,0 6px 0 #173A5F;}
+#s2.m .t2head .tag{font-size:15px;padding:4px 10px;}
+#s2.m .t2head .lead{font-size:18px;max-width:388px!important;}
+#s2.m .screen{left:16px;top:330px;width:388px;height:218px;}
+#s2.m .play{width:64px;height:64px;--w:4px;}
+#s2.m .play svg{width:24px;height:28px;}
+#s2.m .screen-body{gap:10px;}
+#s2.m .screen-body > div:nth-child(2){font-size:22px!important;}
+#s2.m .screen-body > div:nth-child(3){font-size:14px!important;padding:0 12px;}
+#s2.m .screen-bar{height:32px;font-size:13px;}
+#s2.m .germ{left:268px;top:-92px;width:88px;height:88px;}
+#s2.m .germ img{width:88px;height:88px;}
+#s2.m .atchim{left:-110px;top:0;}
+#s2.m .dlbar{left:16px;right:16px;top:600px;height:auto;flex-wrap:wrap;padding:16px;gap:12px;}
+#s2.m .dlbar > div{flex:1 1 220px;}
+#s2.m .dlbar > div > div:first-child{font-size:20px!important;}
+#s2.m .dlbar > div > div:last-child{font-size:14px!important;}
+#s2.m .dlbar .buy{flex:1 1 100%;order:3;font-size:19px;}
+#s2.m .dlbar .guide{flex:1 1 100%;order:4;}
+#s2.m .t2note{left:16px!important;top:860px!important;width:388px;}
+
+/* ---------- BOTÃO VOLTAR AO TOPO ---------- */
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45;--b:var(--noite);--s:var(--medio);--w:4px;display:flex;align-items:center;gap:8px;border:0;background:var(--amarelo);color:var(--noite);font-family:var(--pixel);font-weight:700;font-size:16px;padding:10px 12px;cursor:pointer;transform:translateY(180%);visibility:hidden;transition:transform .3s steps(3),visibility 0s linear .3s;}
+.totop.show{transform:none;visibility:visible;transition:transform .3s steps(3);}
+.totop:hover{background:#FFE27A;}
+.totop:focus-visible{outline:3px dashed var(--claro);outline-offset:6px;}
+.totop svg{animation:sobe 1s steps(2,jump-none) infinite;}
+@keyframes sobe{100%{transform:translateY(-3px)}}
+</style>
+</head>
 <body>
 
-<div id="cursor-glow"></div>
-<div id="progress"></div>
-
-<header id="siteHeader">
-  <div class="navbar">
-    <div class="logo">
-      <span class="logo-badge"><img src="assets/favicon.png" alt="LimpAttack"></span>
-      LimpAttack
-    </div>
-    <div class="navlinks" id="navlinks">
-      <div class="nav-pill" id="navPill"></div>
-      <a href="#home" data-section="home" class="active">Início</a>
-      <a href="#sobre" data-section="sobre">Sobre</a>
-      <a href="#downloads" data-section="downloads">Downloads</a>
-      <a href="#imagens" data-section="imagens">Galeria</a>
-      <a href="#equipe" data-section="equipe">Equipe</a>
-      <a href="#faq" data-section="faq">FAQ</a>
-    </div>
-
-    <div class="burger" id="burger"><span></span></div>
-  </div>
-  <div class="mobile-menu" id="mobileMenu">
-    <a href="#home">Início</a>
-    <a href="#sobre">Sobre</a>
-    <a href="#downloads">Downloads</a>
-    <a href="#imagens">Galeria</a>
-    <a href="#equipe">Equipe</a>
-    <a href="#faq">FAQ</a>
-    <a href="#contato">Contato</a>
+<header class="navs" id="navs">
+  <div class="in">
+    <a href="#" class="navlogo px" data-top aria-label="LimpAttack, voltar ao topo"><img src="assets/logo.png" alt=""><span class="lt">LimpAttack</span></a>
+    <nav class="links px" aria-label="Seções">
+      <span class="ind" id="ind" aria-hidden="true"></span>
+      <a href="#trailer" data-sec="trailer">Trailer</a>
+      <a href="#sobre" data-sec="sobre">Sobre</a>
+      <a href="#equipe" data-sec="equipe">Equipe</a>
+      <a href="#faq" data-sec="faq">FAQ</a>
+    </nav>
+    <button type="button" class="px tmenu" id="tmenu" aria-expanded="false" aria-controls="mpanel"><svg width="18" height="14" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="9" height="1" fill="#FEC834"/><rect x="0" y="3" width="9" height="1" fill="#FEC834"/><rect x="0" y="6" width="9" height="1" fill="#FEC834"/></svg>MENU</button>
   </div>
 </header>
+<nav class="mpanel px" id="mpanel" aria-label="Seções">
+  <a href="#trailer" data-sec="trailer">Trailer</a>
+  <a href="#sobre" data-sec="sobre">Sobre o jogo</a>
+  <a href="#equipe" data-sec="equipe">Equipe</a>
+  <a href="#faq" data-sec="faq">FAQ</a>
+</nav>
 
-<section class="hero" id="home">
-  <div class="hero-bg-grid"></div>
-  <div class="hero-fx">
-    <div class="hero-grad"></div>
-    <div class="blob blob1"></div>
-    <div class="blob blob2"></div>
-  </div>
-  <div class="bubbles" id="bubbles"></div>
+<main id="all">
+<!-- ================= HERO (aprovado) ================= -->
+<div class="wrap" data-h="880" data-mh="970" id="inicio">
+  <div class="stage" id="s1" style="height:880px;">
+    <div class="abs" style="left:300px;top:90px;width:6px;height:6px;background:#9FD1F8;"></div>
+    <div class="abs" style="left:760px;top:140px;width:6px;height:6px;background:#FEC834;"></div>
+    <div class="abs" style="left:1210px;top:220px;width:4px;height:4px;background:#9FD1F8;"></div>
+    <div class="abs" style="left:880px;top:250px;width:4px;height:4px;background:#65ACE4;"></div>
+    <div class="abs" style="left:1220px;top:320px;width:6px;height:6px;background:#9FD1F8;"></div>
+    <div class="abs" style="left:620px;top:60px;width:4px;height:4px;background:#65ACE4;"></div>
 
-  <div class="wrap hero-grid">
-    <div>
-      <div class="eyebrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg> Indie Game · 6+ anos</div>
-      <h1 class="h1-hero">
-        Aventura.
-        <span class="mark"><span>Diversão.</span></span>
-        <span class="accent">Bons Hábitos.</span>
-      </h1>
-      <p class="hero-p">
-        Junte-se à <strong>Nala</strong> nesta aventura 2D para enfrentar inimigos que representam os maus-hábitos, usando o poder da higiene para restaurar a cidade.
-      </p>
-      <div class="hero-ctas">
-        <a href="#downloads" class="btn-primary"><span class="shine"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg> Baixar LimpAttack</a>
-        <button type="button" id="trailerBtn" class="btn-secondary">▶ Assistir Trailer</button>
-      </div>
-      <div class="badges">
-        <div><span class="dot" style="background:var(--mint)"></span>Grátis pra download</div>
-        <div><span class="dot" style="background:var(--sky)"></span>ODS 3 & 4 · ONU</div>
-        <div><span class="dot" style="background:var(--yellow)"></span>Pixel art brasileiro</div>
-      </div>
-      <div class="hero-counters">
-        <div><div class="counter" data-target="4">0</div><div class="counter-label">Mapas</div></div>
-        <div><div class="counter" data-target="12" data-suffix="+">0</div><div class="counter-label">Inimigos-hábito</div></div>
-        <div><div class="counter" data-target="100" data-suffix="%">0</div><div class="counter-label">Grátis</div></div>
-      </div>
+    <!-- lua cheia em degraus, com crateras -->
+    <div class="abs" id="moon" style="left:1020px;top:80px;width:128px;height:128px;" role="img" aria-label="Lua cheia"></div>
+
+    <div class="layer" id="mountains" style="--dur:60s;"></div>
+    <div class="layer" id="forest" style="--dur:24s;"></div>
+    <div class="layer" id="village" style="--dur:9s;"></div>
+    <div class="road"></div>
+
+    <div class="dust d1" style="left:944px;top:596px;width:16px;height:16px;--d:0s;"></div>
+    <div class="dust d2" style="left:932px;top:606px;width:10px;height:10px;--d:-.2s;"></div>
+    <div class="dust d3" style="left:952px;top:610px;width:8px;height:8px;--d:-.4s;"></div>
+    <div class="run" role="img" aria-label="Nala, a raposa heroína, correndo para a direita"></div>
+
+
+    <div class="abs copy">
+      <div class="px tag">Um RPG sobre higiene · grátis</div>
+      <h1>LIMPATTACK</h1>
+      <p class="lead">A cidade foi tomada pelos germes do Rei Mundiça. A raposa Nala vai limpar tudo, e precisa de você. Para crianças de 6 a 10 anos.</p>
     </div>
 
-    <div class="hero-art" id="heroArt">
-      <div class="hero-art-shadow"></div>
-      <div class="hero-art-card" id="heroArtCard">
-        <div class="hero-art-dots"></div>
-        <div class="hero-art-imgwrap">
-          <img id="nalaHero" src="assets/nala1.png" alt="Nala, heroína do LimpAttack">
-        </div>
-        <div class="chip chip-tl">Player 1</div>
-        <div class="chip chip-br"><span class="pulse"></span>Nala · lvl. 99</div>
+    <div class="abs px name">NALA</div>
+    <div class="abs px box">
+      <div class="say">O Rei Mundiça sujou a cidade inteira!<br>Vou derrotar os germes, um por um.<br><b>Você vem comigo?</b></div>
+      <div class="choices">
+        <a href="#download" class="px choice main"><svg class="blink" width="12" height="14" viewBox="0 0 6 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="2" height="7" fill="#0E2440"/><rect x="2" y="1" width="2" height="5" fill="#0E2440"/><rect x="4" y="2" width="2" height="3" fill="#0E2440"/></svg>Vamos! · Baixar para Windows</a>
+        <a href="#trailer" class="px choice">Quero ver antes · Trailer</a>
       </div>
     </div>
   </div>
-
-  <div class="scroll-cue">Explore ↓</div>
-</section>
-
-<section id="sobre">
-  <div class="wrap about-grid">
-    <div class="about-img-wrap reveal">
-      <div class="about-img-shadow"></div>
-      <img id="coverAbout" src="assets/lp4.png" alt="Arte de capa do LimpAttack">
-    </div>
-    <div class="reveal reveal-delay-1">
-      <span class="pill">Sobre o jogo</span>
-      <h2>Combater maus-hábitos numa aventura que ensina <span class="sky">higiene</span> de verdade.</h2>
-      <p class="section-desc" style="margin-top:18px;max-width:520px;">
-        LimpAttack transforma a conscientização e o aprendizado em uma batalha épica e divertida — mostrando que bons hábitos são os melhores superpoderes.
-      </p>
-      <ul class="about-list">
-        <li><span class="check"></span>4 mapas com missões pra explorar</li>
-        <li><span class="check"></span>Sistema de combate contra inimigos-hábito</li>
-        <li><span class="check"></span>Mentoria em PDF pra pais e educadores</li>
-      </ul>
-      <a href="#sobre" class="link-more">Leia mais sobre o jogo
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section id="downloads" style="background:#fff2dc0d;">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="pill" style="background:var(--yellow)">Downloads</span>
-      <h2 style="margin-top:18px;font-size:clamp(2rem,3.6vw,2.8rem);">Baixe o LimpAttack</h2>
-      <p class="section-desc">Tudo grátis. Escolha a versão do jogo e leve a mentoria pra apoiar a criança.</p>
-    </div>
-    <div class="cards2">
-      <div class="dl-card reveal">
-        <div class="icn" style="background:var(--sky)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg></div>
-        <div class="dl-tags"><span class="dl-badge">Windows</span><span class="dl-sub">LimpAttack.exe</span></div>
-        <h3>Arquivo do jogo</h3>
-        <p>Clique abaixo para baixar o LimpAttack para o seu dispositivo desktop (Windows).</p>
-        <a href="downloads/LimpAttack.exe" download class="dl-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg> Baixar .exe</a>
-      </div>
-      <div class="dl-card reveal reveal-delay-1">
-        <div class="icn" style="background:var(--yellow)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
-        <div class="dl-tags"><span class="dl-badge">PDF</span><span class="dl-sub">Guia.pdf</span></div>
-        <h3>Mentoria pra responsáveis</h3>
-        <p>O principal auxílio para responsáveis e mentores acompanharem a jornada da criança.</p>
-        <a href="downloads/Guia_Mentoria_LimpAttack_PC.pdf" download class="dl-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg> Baixar Mentoria.pdf</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="imagens" class="gallery-section">
-  <div class="hero-bg-grid"></div>
-  <div class="gallery-glow"></div>
-  <div class="wrap" style="position:relative;">
-    <div class="section-head reveal">
-      <span class="pill">Galeria</span>
-      <h2 style="margin-top:18px;color:#fff;font-size:clamp(2rem,3.6vw,2.8rem);">Direto do <span style="color:var(--yellow)">jogo</span>.</h2>
-      <p class="section-desc">Imagens reais capturadas do LimpAttack em ação. Clique para ampliar.</p>
-    </div>
-
-    <div class="gallery-shell reveal">
-      <div class="gallery-frame-shadow"></div>
-      <div class="gallery-frame" id="galleryFrame">
-        <img class="shot active" data-i="0" src="assets/lp3.png" alt="Tela de batalha">
-        <img class="shot" data-i="1" src="assets/lp6.png" alt="Missão do primeiro mapa">
-        <img class="shot" data-i="2" src="assets/lp5.png" alt="Interior de uma das tendas">
-        <img class="shot" data-i="3" src="assets/lp2.png" alt="Labirinto escuro">
-        <img class="shot" data-i="4" src="assets/lp1.png" alt="Receba uma missão">
-
-        <div class="gallery-grain" aria-hidden="true"></div>
-        <div class="gallery-sweep" aria-hidden="true"></div>
-        <div class="gallery-scrim"></div>
-
-        <div class="scene-tag" id="sceneTag">Cena 01</div>
-
-        <div class="gallery-overlay-bottom">
-          <div class="gallery-title-wrap">
-            <div class="gallery-title" id="galleryTitle">Tela de batalha</div>
-          </div>
-          <div class="gallery-scrubber">
-            <div class="gallery-scrubber-fill" id="galleryScrubberFill"></div>
-          </div>
-        </div>
-
-        <div class="gallery-expand" id="galleryExpand" title="Ampliar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></div>
-        <div class="gallery-nav-btn gallery-prev" id="galleryPrev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></div>
-        <div class="gallery-nav-btn gallery-next" id="galleryNext"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
-      </div>
-
-      <div class="thumb-grid" id="filmstrip">
-        <button type="button" class="thumb active" data-i="0"><img src="assets/lp3.png" alt="Tela de batalha"><span class="thumb-tag">Combate</span></button>
-        <button type="button" class="thumb" data-i="1"><img src="assets/lp6.png" alt="Missão do primeiro mapa"><span class="thumb-tag">Missão</span></button>
-        <button type="button" class="thumb" data-i="2"><img src="assets/lp5.png" alt="Interior de uma das tendas"><span class="thumb-tag">Exploração</span></button>
-        <button type="button" class="thumb" data-i="3"><img src="assets/lp2.png" alt="Labirinto escuro"><span class="thumb-tag">Aventura</span></button>
-        <button type="button" class="thumb" data-i="4"><img src="assets/lp1.png" alt="Receba um desafio"><span class="thumb-tag">Desafio</span></button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="lightbox" id="lightbox">
-  <div class="lightbox-close" id="lightboxClose">✕</div>
-  <img id="lightboxImg" alt="">
-  <div class="lightbox-cap" id="lightboxCap"></div>
 </div>
 
-<div class="lightbox" id="videoLightbox">
-  <div class="lightbox-close" id="videoLightboxClose">✕</div>
-  <video id="trailerVideo" controls playsinline style="max-width:min(1000px,92vw);max-height:82vh;border-radius:18px;border:2px solid #fff;box-shadow:0 20px 60px rgba(0,0,0,.5);background:#000;">
-    <source src="assets/video/trailer.mp4" type="video/mp4">
-    Seu navegador não suporta vídeo HTML5.
-  </video>
+<!-- ================= TRAILER E DOWNLOAD (aprovado) ================= -->
+<div class="wrap" data-h="980" data-mh="940" id="trailer">
+  <div class="stage" id="s2" style="height:1000px;">
+    <div class="abs" style="left:0;top:0;width:1280px;height:32px;background:var(--chao);"></div>
+    <div class="abs" id="steps" style="left:0;top:32px;width:1280px;height:24px;"></div>
+    <div class="abs" style="left:180px;top:120px;width:6px;height:6px;background:#9FD1F8;"></div>
+    <div class="abs" style="left:1120px;top:150px;width:6px;height:6px;background:#FEC834;"></div>
+    <div class="abs" style="left:980px;top:96px;width:4px;height:4px;background:#65ACE4;"></div>
+
+    <div class="abs t2head" style="left:64px;top:104px;display:flex;flex-direction:column;gap:20px;">
+      <div class="px tag">Trailer e download</div>
+      <h2>Veja a Nala em ação</h2>
+      <p class="lead" style="margin:4px 0 0;max-width:720px;">O trailer oficial chega em breve. O jogo já está pronto: é baixar, abrir e jogar.</p>
+    </div>
+
+    <div class="abs px screen" role="img" aria-label="Espaço reservado para o trailer, que chega em breve">
+      <div class="screen-body">
+        <div class="px play"><svg width="42" height="48" viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="2" height="8" fill="#0E2440"/><rect x="2" y="1" width="2" height="6" fill="#0E2440"/><rect x="4" y="2" width="2" height="4" fill="#0E2440"/><rect x="6" y="3" width="1" height="2" fill="#0E2440"/></svg></div>
+        <div style="font-weight:700;font-size:32px;color:var(--amarelo);">TRAILER EM BREVE</div>
+        <div style="font-size:18px;color:var(--claro);">O trailer oficial do LimpAttack vai passar aqui.</div>
+      </div>
+      <div class="screen-bar"><span>00:00</span><div class="track"></div><span>--:--</span></div>
+      <div class="germ"><div class="atchim" aria-hidden="true"><span class="atchim-box">ATCHIM!</span></div><img src="assets/resfriado.png" alt="A Bactéria de Resfriado sentada em cima da tela, espirrando"></div>
+    </div>
+
+    <div class="abs px dlbar" id="download">
+      <svg class="ic-seta" width="45" height="70" viewBox="0 0 9 14" shape-rendering="crispEdges" aria-hidden="true"><g class="desce"><rect x="3" y="0" width="3" height="6" fill="#0E2440"/><rect x="0" y="5" width="9" height="1" fill="#0E2440"/><rect x="1" y="6" width="7" height="1" fill="#0E2440"/><rect x="2" y="7" width="5" height="1" fill="#0E2440"/><rect x="3" y="8" width="3" height="1" fill="#0E2440"/><rect x="4" y="9" width="1" height="1" fill="#0E2440"/></g><rect x="0" y="13" width="9" height="1" fill="#FEC834"/></svg>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:24px;">LimpAttack.exe</div>
+        <div style="font-size:16px;color:var(--medio);">Windows 64 bits · 42 MB · não precisa instalar · grátis</div>
+      </div>
+      <a href="downloads/Guia_Mentoria_LimpAttack_PC.pdf" class="px guide" target="_blank" rel="noopener">Mentoria · PDF</a>
+      <a href="downloads/LimpAttack.exe" class="px buy" download><svg class="blink" width="12" height="14" viewBox="0 0 6 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="2" height="7" fill="#0E2440"/><rect x="2" y="1" width="2" height="5" fill="#0E2440"/><rect x="4" y="2" width="2" height="3" fill="#0E2440"/></svg>Baixar para Windows</a>
+    </div>
+    <p class="abs note t2note" style="left:76px;top:928px;">Se o Windows mostrar um aviso, clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</p>
+  </div>
 </div>
 
-<section id="metodologia">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="pill" style="background:var(--sky)">Metodologia</span>
-      <h2 style="margin-top:18px;font-size:clamp(2rem,3.6vw,2.8rem);">Os pilares do projeto</h2>
-      <p class="section-desc">LimpAttack é alinhado a dois Objetivos de Desenvolvimento Sustentável da ONU.</p>
+<!-- ================= SOBRE O JOGO: batalha em tela cheia ================= -->
+<div class="wrap" data-h="860" data-mh="900" id="sobre">
+  <div class="stage" id="s3" style="height:860px;">
+    <!-- arena noturna -->
+    <div class="abs" id="arena" style="left:0;top:0;width:1280px;height:860px;" aria-hidden="true"></div>
+    <div class="abs" id="arenaM" style="left:0;top:0;width:420px;height:900px;" aria-hidden="true"></div>
+    <!-- tela de vitória, revelada pelos blocos depois dos 3 germes -->
+    <div class="win" id="win" role="status">
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+      <div class="win-title">PARABÉNS!</div>
+      <img class="win-nala" src="assets/nala_feliz.png" alt="Nala comemorando">
+      <p class="win-text">Você venceu os 3 germes usando os hábitos certos.</p>
     </div>
-    <div class="pillars">
-      <a href="https://brasil.un.org/pt-br/sdgs/3" target="_blank" rel="noreferrer" class="pillar pillar-1 reveal">
-        <div class="pillar-top">
-          <div class="pillar-icn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6z"/></svg></div>
-          <span class="pillar-tag">ODS 3</span>
-        </div>
-        <h3>Saúde e Bem-Estar</h3>
-        <p>Proporcionar às crianças acesso a uma vida saudável através de hábitos de higiene e cuidado no dia a dia.</p>
-        <div class="more">Saiba mais <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
-      </a>
-      <a href="https://brasil.un.org/pt-br/sdgs/4" target="_blank" rel="noreferrer" class="pillar pillar-2 reveal reveal-delay-1">
-        <div class="pillar-top">
-          <div class="pillar-icn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/><path d="M22 10v6"/></svg></div>
-          <span class="pillar-tag">ODS 4</span>
-        </div>
-        <h3>Educação de Qualidade</h3>
-        <p>Assegurar educação equitativa e de qualidade, com foco em conscientização direcionada às crianças.</p>
-        <div class="more">Saiba mais <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
-      </a>
-    </div>
-  </div>
-</section>
+    <!-- blocos escuros que se desfazem ao entrar na seção e voltam ao sair -->
+    <div class="tiles" id="tiles" aria-hidden="true"></div>
 
-<section id="equipe">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="pill" style="background:var(--mint)">Equipe</span>
-      <h2 style="margin-top:18px;font-size:clamp(2rem,3.6vw,2.8rem);">Os devs por trás do jogo</h2>
-      <p class="section-desc">Quatro estudantes-devs apaixonados por games que educam.</p>
+    <div class="abs head3s">
+      <div class="px tag">Sobre o jogo</div>
+      <h2>Cada germe tem um ponto fraco</h2>
     </div>
-    <div class="team-grid" id="teamGrid"></div>
-  </div>
-</section>
 
-<section id="faq">
-  <div class="wrap" style="max-width:800px;">
-    <div class="section-head reveal">
-      <span class="pill" style="background:var(--yellow)">Perguntas frequentes</span>
-      <h2 style="margin-top:18px;font-size:clamp(2rem,3.6vw,2.8rem);">Antes de baixar, saiba mais</h2>
-      <p class="section-desc">Reunimos as dúvidas mais comuns de pais, educadores e curiosos.</p>
-    </div>
-    <div id="faqList"></div>
-  </div>
-</section>
+    <div class="abs px count" aria-live="polite"><span>Germes limpos</span><span class="pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span></span></div>
 
-<section id="contato">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="pill">Contato</span>
-      <h2 style="margin-top:18px;font-size:clamp(2rem,3.6vw,2.8rem);">Fale com a gente</h2>
-      <p class="section-desc">Dúvidas, sugestões ou parcerias — estamos abertos a conversar.</p>
-    </div>
-    <div class="contact-grid">
-      <div class="contact-card blue reveal">
-        <div class="contact-icn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></div>
-        <h3>Nos mande um email</h3>
-        <p>Para dúvidas sobre o jogo, escreva pra <a href="mailto:limpattack@gmail.com?subject=Contato%20sobre%20o%20LimpAttack">limpattack@gmail.com</a>.</p>
-        <p style="margin-top:8px;">Contato direto: <a href="mailto:profissionalba1is1a@gmail.com?subject=Contato%20direto%20sobre%20o%20LimpAttack">profissionalba1is1a@gmail.com</a>.</p>
-      </div>
-      <div class="contact-card yellow reveal reveal-delay-1">
-        <div class="contact-icn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-        <h3>Atenção</h3>
-        <p>Recomendamos que feedbacks e reclamações sejam enviados ao email oficial do LimpAttack.</p>
-        <p style="margin-top:8px;">O contato direto deve ser usado apenas para assuntos específicos ou restritos.</p>
-      </div>
+    <div class="abs px ehud"><div class="hud-row"><span id="eName">CÁRIE</span><small id="eHpTxt">100/100</small></div><div class="hpb"><div class="hpf"><i id="eHp"></i></div></div></div>
+    <img class="foe3" id="foe3" src="assets/carie.png" alt="">
+    <img class="nala3" id="nala3" src="assets/nala.png" alt="Nala de costas, pronta para a batalha">
+    <div class="abs px phud"><div class="hud-row"><span>NALA</span><small id="nHpTxt">100/100</small></div><div class="hpb"><div class="hpf"><i id="nHp"></i></div></div></div>
+    <div class="floattxt" id="ftxt"></div>
+    <div class="pop" id="pop3" aria-hidden="true"></div>
+
+    <div class="abs px bname" id="bname">NALA</div>
+    <div class="abs px bbox">
+      <div class="say" id="bsay" aria-live="polite"></div>
+      <div class="choices" id="bchoices"></div>
     </div>
   </div>
-</section>
+</div>
 
-<footer>
-  <div class="footer-wave">
-    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,60 480,0 720,18 C960,36 1200,58 1440,24 L1440,0 L0,0 Z" fill="var(--cream)"></path></svg>
+<!-- ================= EQUIPE: a sala de créditos do jogo ================= -->
+<div class="wrap" data-h="800" data-mh="1000" id="equipe">
+  <div class="stage" id="s4" style="height:800px;">
+    <div class="abs" style="left:620px;top:70px;width:6px;height:6px;background:#9FD1F8;"></div>
+    <div class="abs" style="left:1180px;top:140px;width:6px;height:6px;background:#FEC834;"></div>
+    <div class="abs" style="left:900px;top:220px;width:4px;height:4px;background:#65ACE4;"></div>
+    <div class="abs" style="left:40px;top:300px;width:4px;height:4px;background:#9FD1F8;"></div>
+    <div class="abs" style="left:1240px;top:40px;width:4px;height:4px;background:#9FD1F8;"></div>
+
+    <div class="abs head4">
+      <div class="px tag">Equipe</div>
+      <h2>Quem fez o LimpAttack</h2>
+      <div class="award"><svg width="36" height="30" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="8" height="5" fill="#FEC834"/><rect x="0" y="1" width="2" height="2" fill="#FEC834"/><rect x="10" y="1" width="2" height="2" fill="#FEC834"/><rect x="3" y="5" width="6" height="1" fill="#FEC834"/><rect x="5" y="6" width="2" height="2" fill="#FEC834"/><rect x="3" y="8" width="6" height="2" fill="#FEC834"/><rect x="4" y="1" width="1" height="3" fill="#FFF8E1"/></svg><span>Projeto acadêmico de 4 estudantes · <b>1º lugar entre 8 equipes</b></span></div>
+    </div>
+
+    <!-- chão da sala de créditos -->
+    <div class="floor4" aria-hidden="true"></div>
+
+    <!-- placas com os nomes (como as do último mapa do jogo) -->
+    <div id="plaques"></div>
+
+    <!-- Nala: correndo entre as placas, de frente quando para -->
+    <div class="walker" id="walker" aria-hidden="true"><div class="w-run"></div><img class="w-stand" src="assets/nala_frente.png" alt=""></div>
+
+    <div class="abs px bname" id="tname">EQUIPE</div>
+    <div class="abs px tbox">
+      <div class="tmain">
+        <div class="px tface"><img id="tface" src="assets/foto_arthur.png" alt=""></div>
+        <div class="say" id="tsay" aria-live="polite"></div>
+      </div>
+      <div class="tlinks" id="tlinks"></div>
+    </div>
   </div>
-  <div class="footer-glow"></div>
+</div>
+<!-- ================= FAQ: lista simples ================= -->
+<div class="wrap" data-h="880" data-mh="980" id="faq">
+  <div class="stage" id="s5" style="height:880px;">
+    <div class="abs" style="left:1120px;top:80px;width:6px;height:6px;background:#9FD1F8;"></div>
+    <div class="abs" style="left:980px;top:180px;width:4px;height:4px;background:#FEC834;"></div>
+    <div class="abs" style="left:60px;top:600px;width:4px;height:4px;background:#65ACE4;"></div>
+    <div class="abs head5"><div class="px tag">FAQ</div><h2>Perguntas frequentes</h2></div>
+    <div class="abs acc" id="acc"></div>
+  </div>
+</div>
 
-  <div class="wrap">
-    <div class="footer-cta reveal">
-      <div>
-        <h3>Pronto pra embarcar na aventura?</h3>
-        <p>Baixe o LimpAttack agora e leve a Nala pra enfrentar os maus-hábitos.</p>
-      </div>
-      <a href="#downloads" class="btn-primary"><span class="shine"></span>⬇ Baixar grátis</a>
-    </div>
-
-    <div class="footer-grid">
-      <div>
-        <div class="footer-logo"><span class="logo-badge"><img src="assets/favicon.png" alt="LimpAttack"></span>LimpAttack</div>
-        <p class="footer-tagline">Um jogo 2D indie brasileiro que transforma bons hábitos de higiene em superpoderes, pra crianças de 6 a 12 anos.</p>
-        <div class="footer-badge-row">
-          <span class="footer-badge">ODS 3</span>
-          <span class="footer-badge">ODS 4</span>
-          <span class="footer-badge">Windows</span>
-        </div>
-        <div class="footer-socials">
-          <a class="footer-soc" href="mailto:limpattack@gmail.com" aria-label="Email"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></a>
-          <a class="footer-soc" href="https://github.com/joaobatis1a" target="_blank" rel="noreferrer" aria-label="GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.08.78 2.17v3.22c0 .31.21.66.79.55A10.51 10.51 0 0 0 23.5 12c0-6.27-5.23-11.5-11.5-11.5z"/></svg></a>
-          <a class="footer-soc" href="https://instagram.com/frontista" target="_blank" rel="noreferrer" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a>
-          <button type="button" class="footer-soc" id="trailerBtnFooter" aria-label="Assistir trailer"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
-        </div>
-      </div>
-
-      <div class="footer-col">
-        <h4>Navegação</h4>
-        <ul>
-          <li><a href="#sobre">Sobre o jogo</a></li>
-          <li><a href="#downloads">Downloads</a></li>
-          <li><a href="#imagens">Galeria</a></li>
-          <li><a href="#metodologia">Metodologia</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4>Comunidade</h4>
-        <ul>
-          <li><a href="#equipe">Nossa equipe</a></li>
-          <li><a href="#faq">Perguntas frequentes</a></li>
-          <li><a href="#contato">Fale conosco</a></li>
-          <li><a href="downloads/Guia_Mentoria_LimpAttack_PC.pdf">Guia pra pais</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4>Contato</h4>
-        <ul>
-          <li><a href="mailto:limpattack@gmail.com">limpattack@gmail.com</a></li>
-          <li><a href="mailto:profissionalba1is1a@gmail.com">Contato direto</a></li>
-          <li><a href="#downloads">Baixar .exe (Windows)</a></li>
-        </ul>
+<!-- ================= RODAPÉ: CONTINUAR? ================= -->
+<footer class="wrap" data-h="660" data-mh="900" id="rodape">
+  <div class="stage" id="s6" style="height:660px;">
+    <div class="cframe" aria-hidden="true"></div>
+    <div class="cdeco l" aria-hidden="true"><b>1UP</b> 000000</div>
+    <div class="cdeco r" aria-hidden="true">FASE <b>6</b>/6</div>
+    <span class="cspark" style="left:200px;top:120px;--d:0s;"></span><span class="cspark b" style="left:1060px;top:150px;--d:-.6s;"></span><span class="cspark" style="left:140px;top:300px;--d:-1.2s;"></span><span class="cspark b" style="left:1130px;top:330px;--d:-.3s;"></span><span class="cspark" style="left:330px;top:200px;--d:-.9s;"></span><span class="cspark b" style="left:920px;top:210px;--d:-1.5s;"></span>
+    <div class="abs cont">
+      <div class="ctitle">CONTINUAR?</div>
+      <div class="fim"><div class="go">FIM DE JOGO</div><div class="lives" aria-label="Nenhuma vida restante">VIDAS <svg width="28" height="24" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="#173A5F"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="2"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#3675B8"><rect x="1" y="1" width="1" height="1"/></g></svg><svg width="28" height="24" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="#173A5F"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="2"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#3675B8"><rect x="1" y="1" width="1" height="1"/></g></svg><svg width="28" height="24" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><g fill="#173A5F"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="2"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#3675B8"><rect x="1" y="1" width="1" height="1"/></g></svg></div></div>
+      <div class="cchoices">
+        <a href="#trailer" class="px cbtn yes"><span class="arrow"></span>SIM · Ver o trailer</a>
+        <button type="button" class="px cbtn no" id="cno">NÃO · Voltar ao topo</button>
       </div>
     </div>
-
-    <div class="footer-bottom">
-      <span>© 2026 LimpAttack. Todos os direitos reservados.</span>
-      <span class="made-with">Feito com <span class="heart-beat"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--sky)" stroke="none"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6z"/></svg></span> por estudantes-devs brasileiros.</span>
+    <div class="abs cscore">
+      <div><h4>HI-SCORE</h4><div class="hs">1º LUGAR <span>ENTRE 8 EQUIPES</span><br>CRÉDITOS <span>04 ESTUDANTES</span></div></div>
+      <nav aria-label="Rodapé"><h4>FASES</h4><div class="clinks"><a href="#trailer">Trailer</a><a href="#sobre">Sobre o jogo</a><a href="#equipe">Equipe</a><a href="#faq">FAQ</a></div></nav>
+      <div class="cmail"><h4>CONTATO</h4><a href="mailto:profissionalba1is1a@gmail.com">profissionalba1is1a@gmail.com</a></div>
     </div>
+    <div class="abs ccopy">© 2026 LIMPATTACK · PROJETO ACADÊMICO · ODS 3 E 4 DA ONU</div>
   </div>
 </footer>
+</main>
 
-<div id="toTop">↑</div>
+<button type="button" class="px totop" id="totop" aria-label="Voltar ao topo"><svg width="14" height="16" viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="1" fill="#0E2440"/><rect x="2" y="1" width="3" height="1" fill="#0E2440"/><rect x="1" y="2" width="5" height="1" fill="#0E2440"/><rect x="0" y="3" width="7" height="1" fill="#0E2440"/><rect x="2" y="4" width="3" height="4" fill="#0E2440"/></svg>TOPO</button>
 
-<script src="script.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const R = (x, y, w, h, bg, cls) => {
+    const d = document.createElement('div');
+    d.className = 'abs' + (cls ? ' ' + cls : '');
+    d.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;background:' + bg + ';';
+    return d;
+  };
+  const fill = (id, build) => {
+    const el = $(id), frag = document.createDocumentFragment();
+    build((n) => frag.appendChild(n));
+    el.appendChild(frag);
+  };
+  const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  // uma faixa de 1280px desenhada em -1280, 0 e +1280 para o loop não ter emenda
+  const tile = (id, build) => fill(id, (add) => [-1280, 0, 1280].forEach((o) => build(o, add)));
 
+  // lua: círculo em degraus, com brilho e crateras (u = tamanho do degrau)
+  const moon = (id, u) => fill(id, (add) => {
+    [4, 6, 8, 8, 8, 8, 6, 4].forEach((w, row) => add(R((8 - w) * u / 2, row * u, w * u, u, '#FFE27A')));
+    add(R(2 * u, u, 2 * u, u, '#FFF1B8')); add(R(u, 2 * u, u, u, '#FFF1B8'));
+    add(R(5 * u, 3 * u, u, u, '#F2C64A')); add(R(2 * u, 5 * u, u, u, '#F2C64A')); add(R(4 * u, 6 * u, u, u, '#F2C64A'));
+  });
+  moon('moon', 16);
+
+  // ---------- mundo do hero ----------
+  tile('mountains', (o, add) => {
+    [[200, 400], [660, 350], [1120, 380]].forEach(([cx, top]) => {
+      for (let y = top, k = 1; y < 560; y += 24, k++) add(R(o + cx - k * 30, y, k * 60, 560 - y, '#142E52'));
+    });
+  });
+  const jit = [0, 12, -8, 16, 4, -12, 8, -4];
+  tile('forest', (o, add) => {
+    add(R(o, 540, 1280, 60, '#1A3D68'));
+    for (let i = 0; i < 16; i++) {
+      const x = o + i * 80, b = 552 - jit[i % 8];
+      add(R(x + 20, b - 120, 40, 18, '#1A3D68')); add(R(x + 4, b - 102, 72, 48, '#1A3D68'));
+      add(R(x + 14, b - 54, 52, 20, '#1A3D68')); add(R(x + 34, b - 34, 12, 34, '#1A3D68'));
+    }
+  });
+  tile('village', (o, add) => {
+    [80, 520, 930].forEach((hx, i) => {
+      const x = o + hx, base = 590;
+      add(R(x, base - 84, 140, 84, '#2F64A3')); add(R(x, base - 84, 140, 6, '#3675B8'));
+      [164, 140, 116, 92, 68, 44, 20].forEach((w, j) => add(R(x + 70 - w / 2, base - 84 - 12 * (j + 1), w, 12, '#0E2440')));
+      add(R(x + 55, base - 48, 30, 48, '#FEC834')); add(R(x + 58, base - 45, 24, 6, '#FFF8E1'));
+      add(R(x + 16, base - 68, 18, 20, '#FEC834', i === 1 ? 'flick' : ''));
+      add(R(x + 106, base - 68, 18, 20, '#FEC834', i === 2 ? 'flick' : ''));
+    });
+    [330, 760, 1190].forEach((tx) => {
+      const x = o + tx;
+      add(R(x - 6, 530, 12, 60, '#0E2440'));
+      add(R(x - 24, 436, 48, 16, '#1F4F86')); add(R(x - 44, 452, 88, 52, '#1F4F86')); add(R(x - 32, 504, 64, 26, '#1F4F86'));
+      add(R(x - 32, 456, 24, 16, '#2A5A96')); add(R(x - 16, 440, 20, 12, '#2A5A96'));
+    });
+  });
+  fill('steps', (add) => { for (let x = 0; x < 1280; x += 48) add(R(x, 0, 24, (x / 48) % 2 ? 12 : 24, 'var(--chao)')); });
+
+  // ---------- arena da batalha: montanhas paradas, chão e duas plataformas em degraus ----------
+  // desenha a arena: montanhas em degraus, chão com tufos e duas plataformas (elipses em degraus de 8px)
+  // arena clara, no tom da telinha: nuvens em blocos, montanhas, chão com tufos e plataformas em degraus
+  const arena = (id, w, h, ground, mts, step, tufts, plats, clouds) => fill(id, (add) => {
+    clouds.forEach(([x, y, cw]) => { add(R(x, y, cw, 20, '#E3F2FD')); add(R(x + cw * 0.2, y - 18, cw * 0.55, 18, '#E3F2FD')); });
+    mts.forEach(([cx, top]) => {
+      for (let y = top, k = 1; y < ground + 10; y += step, k++) add(R(cx - k * step * 1.25, y, k * step * 2.5, ground + 10 - y, '#7DBDEB'));
+    });
+    add(R(0, ground, w, h - ground, '#65ACE4'));
+    add(R(0, ground, w, 6, '#3675B8'));
+    tufts.forEach(([x, y]) => { add(R(x, y, 4, 10, '#3675B8')); add(R(x + 8, y + 4, 4, 6, '#3675B8')); });
+    plats.forEach(([cx, cy, rx, ry]) => {
+      for (let y = -ry; y < ry; y += 8) {
+        const t = (y + 4) / ry, hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - t * t)) / 8) * 8;
+        add(R(cx - hw, cy + y, hw * 2, 8, '#173A5F'));
+        const inner = Math.max(0, hw - 16);
+        if (Math.abs(y + 4) < ry - 8) add(R(cx - inner, cy + y, inner * 2, 8, '#3675B8'));
+      }
+      [-0.6, -0.2, 0.3, 0.7].forEach((f) => add(R(Math.round(cx + rx * f), cy - 4, 6, 6, '#FEC834')));
+    });
+  });
+  // computador: arena larga
+  arena('arena', 1280, 860, 470, [[180, 390], [620, 340], [1060, 370]], 24,
+    [[60, 520], [180, 700], [560, 500], [700, 560], [1180, 520], [1000, 640], [640, 760]],
+    [[980, 372, 176, 32], [380, 600, 232, 40]],
+    [[700, 140, 120], [1110, 214, 140], [430, 270, 100]]);
+  // celular: arena vertical, germe no alto à direita e Nala embaixo à esquerda
+  arena('arenaM', 420, 900, 380, [[60, 300], [220, 262], [380, 290]], 16,
+    [[30, 420], [300, 400], [380, 470], [250, 540]],
+    [[300, 336, 104, 18], [130, 528, 128, 24]],
+    [[290, 120, 80], [250, 196, 64]]);
+
+  // grade de blocos da transição; a diagonal define a ordem em que somem e voltam
+  const buildTiles = (cols, rows, id) => {
+    const t = $(id || 'tiles'), frag = document.createDocumentFragment();
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const i = document.createElement('i');
+      i.style.left = c * 64 + 'px'; i.style.top = r * 64 + 'px';
+      i.style.setProperty('--d', ((c + r) * 0.03).toFixed(2) + 's');
+      frag.appendChild(i);
+    }
+    t.replaceChildren(frag);
+  };
+
+  // ---------- SOBRE: batalha por turno com os dados reais do battleData.py ----------
+  // golpe real de cada germe (com o dano dele) e 3 hábitos com a eficácia do item contra ele no jogo
+  const foes = [
+    { img: 'assets/carie.png', nome: 'Cárie', hp: 100, golpe: ['Mau Hálito', 10], certo: 'Escovar os dentes vence a Cárie!',
+      itens: [['Shampoo', 0.2], ['Escova de Dente', 4], ['Talco', 0.2]] },
+    { img: 'assets/mao.png', nome: 'Mão Podre', hp: 80, golpe: ['Mãos Sujas', 5], certo: 'Lavar as mãos com sabonete vence a Mão Podre!',
+      itens: [['Pasta de Dente', 0.5], ['Condicionador', 0.5], ['Sabonete', 4]] },
+    { img: 'assets/caspa.png', nome: 'Caspa no Cabelo', hp: 70, golpe: ['Coceira Intensa', 8], certo: 'Lavar o cabelo com shampoo vence a Caspa!',
+      itens: [['Shampoo', 4], ['Escova de Dente', 0.2], ['Talco', 0.2]] }
+  ];
+  const s3 = $('s3'), foe = $('foe3'), nala = $('nala3'), ftxt = $('ftxt'), pop = $('pop3');
+  const bname = $('bname'), bsay = $('bsay'), bchoices = $('bchoices');
+  const pips = Array.from(document.querySelectorAll('.count .pip'));
+  const fmt = (m) => String(m).replace('.', ',') + 'x';
+  let fi = 0, nalaHp = 100, tw = 0, busy = false;
+
+  // texto digitado letra por letra, como num RPG
+  const say = (who, txt, done) => {
+    clearInterval(tw); bname.textContent = who; bchoices.replaceChildren();
+    let i = 0;
+    tw = setInterval(() => {
+      bsay.replaceChildren(txt.slice(0, ++i), Object.assign(document.createElement('span'), { className: 'caret' }));
+      if (i >= txt.length) { clearInterval(tw); if (done) setTimeout(done, 300); }
+    }, 20);
+  };
+  const setHp = (bar, txt, v, max) => { $(bar).style.width = Math.max(0, v / max * 100) + '%'; $(txt).textContent = Math.max(0, v) + '/' + max; };
+  // posições tiradas dos próprios lutadores, então funcionam no layout de computador e no de celular
+  const float = (txt) => { ftxt.textContent = txt; ftxt.style.left = (nala.offsetLeft + 30) + 'px'; ftxt.style.top = (nala.offsetTop - 10) + 'px'; restart(ftxt, 'go'); };
+  const bubbles = () => {
+    const cx = foe.offsetLeft + foe.offsetWidth / 2 - 8, cy = foe.offsetTop + foe.offsetHeight / 2 - 8, k = foe.offsetWidth / 192;
+    for (let i = 0; i < 14; i++) {
+      const a = (Math.PI * 2 * i) / 14, r = (110 + (i % 3) * 34) * k, d = document.createElement('div');
+      d.className = 'bub'; d.style.left = cx + 'px'; d.style.top = cy + 'px';
+      d.style.setProperty('--dx', Math.round(Math.cos(a) * r) + 'px'); d.style.setProperty('--dy', Math.round(Math.sin(a) * r) + 'px');
+      s3.appendChild(d); setTimeout(() => d.remove(), 900);
+    }
+  };
+  const button = (label, onClick, cls) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'px choice' + (cls ? ' ' + cls : ''); b.textContent = label;
+    b.addEventListener('click', onClick);
+    return b;
+  };
+
+  const ask = (f) => {
+    bchoices.replaceChildren(
+      ...f.itens.map(([item, mult]) => { const b = button(item, () => use(f, item, mult, b)); b.disabled = f.usados.includes(item); return b; }),
+      button('Fugir', () => { if (!busy) { busy = true; say('NALA', 'Não dá pra fugir de germe! Escolha um hábito.', () => { busy = false; ask(f); }); } })
+    );
+    busy = false;
+  };
+
+  const use = (f, item, mult) => {
+    if (busy) return;
+    busy = true;
+    restart(nala, 'lunge');
+    if (mult >= 4) {
+      setTimeout(() => {
+        bubbles(); restart(foe, 'flash');
+        pop.innerHTML = 'SUPER EFETIVO!<small>' + item + ' · dano ' + fmt(mult) + '</small>';
+        restart(pop, 'show');
+        setHp('eHp', 'eHpTxt', 0, f.hp);
+      }, 250);
+      say('NALA', 'Você usou ' + item + '! ' + f.certo, () => {
+        restart(foe, 'faint');
+        pips[fi].classList.add('on');
+        setTimeout(() => (fi < foes.length - 1 ? (fi++, startFoe()) : finish()), 1100);
+      });
+    } else {
+      f.usados.push(item);
+      say('NALA', 'Você usou ' + item + '… foi pouco efetivo (' + fmt(mult) + ').', () => {
+        restart(foe, 'lunge');
+        setTimeout(() => {
+          nalaHp = Math.max(10, nalaHp - f.golpe[1]);
+          setHp('nHp', 'nHpTxt', nalaHp, 100);
+          restart(nala, 'hit'); restart(s3, 's3shake');
+          float(f.golpe[0] + '! -' + f.golpe[1]);
+        }, 250);
+        say(f.nome.toUpperCase(), 'A ' + f.nome + ' usou ' + f.golpe[0] + '! Tente outro hábito.', () => ask(f));
+      });
+    }
+  };
+
+  const startFoe = () => {
+    const f = foes[fi]; f.usados = [];
+    busy = true;
+    foe.src = f.img; foe.alt = f.nome; foe.className = 'foe3';
+    restart(foe, 'enter');
+    setTimeout(() => foe.classList.add('idle'), 750);
+    $('eName').textContent = f.nome.toUpperCase();
+    setHp('eHp', 'eHpTxt', f.hp, f.hp);
+    say(f.nome.toUpperCase(), 'Uma ' + f.nome + ' apareceu! Qual hábito vence ela?', () => ask(f));
+  };
+
+  // depois do 3º germe: os blocos fecham a tela e abrem revelando o PARABÉNS
+  const confetti = () => {
+    const cols = ['#FEC834', '#3675B8', '#FFF8E1', '#0E2440', '#FEC834'], frag = document.createDocumentFragment();
+    const w = s3.classList.contains('m') ? 420 : 1280;
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement('i');
+      c.style.left = Math.round((i * 97) % w) + 'px';
+      c.style.background = cols[i % cols.length];
+      c.style.setProperty('--t', (2.4 + (i % 5) * 0.4) + 's');
+      c.style.setProperty('--d', (-(i % 9) * 0.35) + 's');
+      c.style.setProperty('--sx', ((i % 2 ? 1 : -1) * (20 + (i % 4) * 15)) + 'px');
+      frag.appendChild(c);
+    }
+    $('confetti').replaceChildren(frag);
+  };
+  const finish = () => {
+    say('NALA', 'Isso! Caminho limpo!', () => {
+      s3.classList.remove('lit');
+      setTimeout(() => {
+        confetti(); s3.classList.add('won', 'lit');
+        // depois de um tempo no PARABÉNS, os blocos fecham de novo e o minigame recomeça do primeiro germe
+        setTimeout(() => {
+          s3.classList.remove('lit');
+          setTimeout(() => { s3.classList.remove('won'); s3.classList.add('lit'); say('NALA', 'Opa, mais germes chegando!'); setTimeout(reset, 1300); }, 1200);
+        }, 6000);
+      }, 1200);
+    });
+  };
+  const reset = () => {
+    fi = 0; nalaHp = 100; setHp('nHp', 'nHpTxt', 100, 100);
+    pips.forEach((p) => p.classList.remove('on'));
+    startFoe();
+  };
+
+  // ao entrar na seção, os blocos escuros somem e o claro aparece; ao sair, eles voltam.
+  // a batalha começa na primeira vez que a seção clareia
+  say('NALA', 'Tem germe vindo aí! Me ajuda a escolher o hábito certo?');
+  let battleStarted = false;
+  new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      const on = e.intersectionRatio >= 0.35;
+      s3.classList.toggle('lit', on);
+      if (on && !battleStarted) { battleStarted = true; setTimeout(reset, 1300); }
+    });
+  }, { threshold: [0, 0.35, 0.6] }).observe($('sobre'));
+
+  // ---------- EQUIPE: dados da landing atual (cargo, bio e redes de cada um) ----------
+  const team = [
+    // "feitos": do histórico de commits do jogo e do README; Guilherme e Pedro só com o que o cargo deles diz, até confirmar
+    { nome: 'Arthur Guilherme', foto: 'assets/foto_arthur.png', cargo: 'CEO & Dev. Full-Stack',
+      feitos: ['Mapas e sprites das fases', 'Sistema de batalha e itens de cura', 'Trilha sonora no jogo, pausa e tela cheia'],
+      gh: 'https://github.com/guifigueireedo', ig: 'https://instagram.com/guifigueireedo', li: 'https://www.linkedin.com/in/guifigueireedo' },
+    { nome: 'Guilherme Araujo', foto: 'assets/foto_araujo.png', cargo: 'CTO & Dev. Backend',
+      feitos: ['Direção técnica do projeto', 'Desenvolvimento back-end'],
+      gh: 'https://github.com/guiaraujo011', ig: 'https://instagram.com/guiaraujo011', li: 'https://www.linkedin.com/in/guiiaraujo/' },
+    { nome: 'João Batista', foto: 'assets/foto_joao.png', cargo: 'Designer de Produto & UX/UI',
+      feitos: ['Design de produto e interface', 'Mecânicas de jogo', 'Trailer oficial e esta landing page'],
+      gh: 'https://github.com/joaobatis1a', ig: 'https://instagram.com/frontista', li: 'https://www.linkedin.com/in/joao-batista-silva-neto/' },
+    { nome: 'Pedro Bezerra', foto: 'assets/foto_pedro.png', cargo: 'Gerente de Projeto & Dev. Frontend',
+      feitos: ['Gerência do projeto', 'Desenvolvimento front-end'],
+      gh: 'https://github.com/peubzrr07', ig: 'https://instagram.com/peubezerra07', li: 'https://www.linkedin.com/in/pedrobezerraveloso/' }
+  ];
+  const s4 = $('s4'), plaquesEl = $('plaques'), walker = $('walker');
+  const centers = [190, 490, 790, 1090], mpos = [[16, 226], [216, 226], [16, 336], [216, 336]];
+  let tIdx = -1, tX = -220, tPause = 0, arriveT = 0;
+  walker.style.transform = 'translateX(' + tX + 'px)';
+
+  const mark = (i) => plaquesEl.querySelectorAll('.plq').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  const buildPlaques = (m) => {
+    plaquesEl.replaceChildren(...team.map((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'plq'; b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', p.nome + ', ' + p.cargo);
+      const [x, y] = m ? mpos[i] : [centers[i] - 110, 322];
+      b.style.left = x + 'px'; b.style.top = y + 'px';
+      const nails = [['8px', '8px'], ['calc(100% - 14px)', '8px'], ['8px', 'calc(100% - 14px)'], ['calc(100% - 14px)', 'calc(100% - 14px)']]
+        .map(([l, t]) => '<i class="nail" style="left:' + l + ';top:' + t + ';"></i>').join('');
+      const tufts = [24, 30, 54, 160, 186, 192].map((l) => '<span class="tuft" style="left:' + l + 'px;"></span>').join('');
+      b.innerHTML = '<span class="leg l"></span><span class="leg r"></span>' + tufts
+        + '<span class="board"><span class="cap"></span><span class="px sign">' + nails + '<img src="' + p.foto + '" alt=""><span>' + p.nome.replace(' ', '<br>') + '</span></span></span>'
+        + '<span class="spark4" style="left:-18px;top:-22px;"></span><span class="spark4" style="right:-18px;top:-22px;"></span><span class="spark4" style="right:-22px;top:60px;"></span>';
+      b.addEventListener('click', () => { tPause = Date.now() + 12000; show4(i); });
+      return b;
+    }));
+    if (tIdx >= 0) mark(tIdx);
+  };
+
+  // ícones em pixel desenhados a partir de linhas de texto (X = pixel aceso)
+  const pixIcon = (rows) => {
+    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', '24'); svg.setAttribute('height', '24'); svg.setAttribute('viewBox', '0 0 8 8');
+    svg.setAttribute('shape-rendering', 'crispEdges'); svg.setAttribute('aria-hidden', 'true');
+    rows.forEach((r, y) => [...r].forEach((ch, x) => {
+      if (ch !== 'X') return;
+      const rc = document.createElementNS(ns, 'rect');
+      rc.setAttribute('x', x); rc.setAttribute('y', y); rc.setAttribute('width', 1); rc.setAttribute('height', 1); rc.setAttribute('fill', '#FFFFFF');
+      svg.appendChild(rc);
+    }));
+    return svg;
+  };
+  const ICONS = {
+    gh: ['X......X', 'XX....XX', 'XXXXXXXX', 'X.XXXX.X', 'XXXXXXXX', '.XXXXXX.', '..X..X..', '.X....X.'],
+    ig: ['.XXXXXX.', 'X.....XX', 'X..XX..X', 'X.X..X.X', 'X.X..X.X', 'X..XX..X', 'X......X', '.XXXXXX.'],
+    li: ['X.......', '........', 'X.X.XX..', 'X.XX..X.', 'X.X...X.', 'X.X...X.', 'X.X...X.', '........']
+  };
+
+  const present = (p) => {
+    $('tname').textContent = p.nome.toUpperCase();
+    $('tface').src = p.foto; $('tface').alt = 'Foto de ' + p.nome;
+    $('tlinks').replaceChildren(...[['gh', 'GitHub', p.gh], ['ig', 'Instagram', p.ig], ['li', 'LinkedIn', p.li]].map(([k, t, href]) => {
+      const a = document.createElement('a');
+      a.className = 'px soc soc-' + k; a.href = href; a.target = '_blank'; a.rel = 'noreferrer';
+      a.setAttribute('aria-label', t + ' de ' + p.nome);
+      a.append(pixIcon(ICONS[k]), t);
+      return a;
+    }));
+    const ul = document.createElement('ul');
+    ul.className = 'feitos';
+    p.feitos.forEach((f, i) => { const li = document.createElement('li'); li.textContent = f; li.style.setProperty('--d', (0.15 + i * 0.18) + 's'); ul.appendChild(li); });
+    $('tsay').replaceChildren(Object.assign(document.createElement('span'), { className: 'role', textContent: p.cargo }), ul);
+  };
+
+  const arrive = (i) => {
+    walker.classList.remove('moving', 'back');
+    restart(walker, 'hop');
+    mark(i); present(team[i]);
+  };
+  const show4 = (i) => {
+    if (i === tIdx && !walker.classList.contains('moving')) return;
+    tIdx = i; clearTimeout(arriveT);
+    if (s4.classList.contains('m')) { arrive(i); return; }
+    const target = centers[i] - 94, dist = Math.abs(target - tX), secs = dist / 450;
+    mark(-1);
+    walker.classList.toggle('back', target < tX);
+    walker.classList.add('moving');
+    walker.style.setProperty('--t', secs.toFixed(2) + 's');
+    walker.style.transform = 'translateX(' + target + 'px)';
+    tX = target;
+    arriveT = setTimeout(() => arrive(i), secs * 1000);
+  };
+
+  // começa quando a seção aparece; depois a Nala segue sozinha de placa em placa (clicar pausa o automático)
+  let teamStarted = false;
+  new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.intersectionRatio >= 0.35) && !teamStarted) {
+      teamStarted = true;
+      show4(0);
+      setInterval(() => { if (Date.now() > tPause) show4((tIdx + 1) % team.length); }, 7000);
+    }
+  }, { threshold: [0, 0.35] }).observe($('equipe'));
+
+  // ---------- FAQ: lista que abre e fecha, uma resposta por vez ----------
+  const faq = [
+    ['Para qual idade é o jogo?', 'Para crianças de 6 a 10 anos. Mas a família inteira pode jogar junto, e isso ajuda a conversar sobre higiene em casa.'],
+    ['Quanto custa?', 'Nada. O LimpAttack é grátis para baixar e jogar.'],
+    ['Em que aparelho dá para jogar?', 'Em computadores com Windows (64 bits). Não precisa instalar: é só baixar o arquivo e abrir.'],
+    ['O Windows mostrou um aviso. É normal?', 'Sim. Acontece com programas sem assinatura digital, como o nosso. Clique em Mais informações e depois em Executar assim mesmo.'],
+    ['Como reforçar os hábitos fora do jogo?', 'Conecte as conquistas do jogo com o dia a dia. Na hora de lavar as mãos ou escovar os dentes, lembre a criança de um germe que ela venceu.'],
+    ['Tem material para pais e professores?', 'Tem. A Mentoria para responsáveis, em PDF, ajuda a acompanhar a jornada da criança. Ela fica na barra de download.'],
+    ['Como surgiu o LimpAttack?', 'Da paixão por games e da vontade de ensinar higiene desde cedo. Nasceu como projeto acadêmico de 4 estudantes e ficou em 1º lugar entre 8 equipes.']
+  ];
+  const plus = '<svg width="20" height="20" viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><g class="pl"><rect x="2" y="0" width="1" height="5" fill="#FEC834"/><rect x="0" y="2" width="5" height="1" fill="#FEC834"/></g><g class="mn"><rect x="0" y="2" width="5" height="1" fill="#FEC834"/></g></svg>';
+  const acc = $('acc');
+  acc.replaceChildren(...faq.map(([q, a], i) => {
+    const it = document.createElement('div'); it.className = 'px acc-i' + (i === 0 ? ' open' : '');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'acc-q'; b.id = 'aq' + i;
+    b.setAttribute('aria-expanded', String(i === 0)); b.setAttribute('aria-controls', 'aa' + i);
+    const t = document.createElement('span'); t.textContent = q;
+    b.append(t); b.insertAdjacentHTML('beforeend', plus);
+    const ans = document.createElement('div'); ans.className = 'acc-a'; ans.id = 'aa' + i; ans.setAttribute('role', 'region'); ans.setAttribute('aria-labelledby', 'aq' + i);
+    const inner = document.createElement('div'), para = document.createElement('p'); para.textContent = a; inner.append(para); ans.append(inner);
+    b.addEventListener('click', () => {
+      const open = !it.classList.contains('open');
+      acc.querySelectorAll('.acc-i').forEach((o) => { o.classList.remove('open'); o.querySelector('.acc-q').setAttribute('aria-expanded', 'false'); });
+      it.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
+    });
+    it.append(b, ans);
+    return it;
+  }));
+
+  // ---------- RODAPÉ: o botão NÃO volta ao topo ----------
+  $('cno').addEventListener('click', () => { window.scrollTo({ top: 0 }); });
+
+  // ---------- NAVBAR: link da seção visível em amarelo, menu no celular ----------
+  const mpanel = $('mpanel'), tmenu = $('tmenu'), totop = $('totop');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const navs = $('navs');
+  const phone = window.matchMedia('(max-width: 759px)');
+  // faíscas em pixel saindo dos quatro cantos da peça
+  const sparks = (el) => {
+    const w = el.offsetWidth, hh = el.offsetHeight;
+    [[0, 0, -1, -1], [w, 0, 1, -1], [0, hh, -1, 1], [w, hh, 1, 1]].forEach(([x, y, sx, sy], k) => {
+      [0, 1].forEach((j) => {
+        const d = document.createElement('span');
+        d.className = 'nspark' + (j ? ' b' : '');
+        d.setAttribute('aria-hidden', 'true');
+        d.style.left = (x - 3) + 'px'; d.style.top = (y - 3) + 'px';
+        d.style.setProperty('--dx', sx * (j ? 10 : 22 + k * 2) + 'px');
+        d.style.setProperty('--dy', sy * (j ? 20 : 8) + 'px');
+        el.appendChild(d); setTimeout(() => d.remove(), 600);
+      });
+    });
+  };
+  // reinicia a animação de soltar ou colar em cada peça, com um pequeno atraso entre elas
+  const animateNav = (solid) => {
+    const pieces = phone.matches ? [navs.querySelector('.in')] : [navs.querySelector('.navlogo'), linksElNav];
+    pieces.forEach((el, i) => {
+      el.classList.remove('soltar', 'colar');
+      void el.offsetWidth;
+      el.style.animationDelay = (i * 80) + 'ms';
+      el.classList.add(solid ? 'soltar' : 'colar');
+      if (solid) setTimeout(() => sparks(el), i * 80 + 200);
+    });
+  };
+  navs.addEventListener('animationend', (e) => { if (e.animationName === 'soltar' || e.animationName === 'colar') e.target.classList.remove('soltar', 'colar'); });
+  const linksElNav = navs.querySelector('.links');
+  let navReady = false;
+  const onScroll = () => {
+    const y = window.scrollY || document.documentElement.scrollTop;
+    totop.classList.toggle('show', y > 700);
+    const solid = y > 40;
+    if (solid !== navs.classList.contains('solid')) {
+      navs.classList.toggle('solid', solid);
+      if (navReady && !reduce) animateNav(solid);
+    }
+    navReady = true;
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  const linksEl = document.querySelector('.navs .links'), ind = $('ind');
+  const place = () => {
+    const a = linksEl.querySelector('a.active[data-sec]');
+    if (!a) { ind.style.opacity = '0'; return; }
+    const set = () => { ind.style.left = a.offsetLeft + 'px'; ind.style.top = a.offsetTop + 'px'; ind.style.width = a.offsetWidth + 'px'; ind.style.height = a.offsetHeight + 'px'; ind.style.opacity = '1'; };
+    if (!ind.dataset.ready) { ind.style.transition = 'none'; set(); void ind.offsetWidth; ind.style.transition = ''; ind.dataset.ready = '1'; } else set();
+  };
+  const setActive = (id) => { document.querySelectorAll('[data-sec]').forEach((a) => a.classList.toggle('active', a.dataset.sec === id)); place(); };
+  window.addEventListener('resize', place);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id === 'rodape' ? 'faq' : e.target.id); });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  ['inicio', 'trailer', 'sobre', 'equipe', 'faq', 'rodape'].forEach((id) => spy.observe($(id)));
+  const closeMenu = () => { mpanel.classList.remove('open'); tmenu.setAttribute('aria-expanded', 'false'); };
+  tmenu.addEventListener('click', () => { const open = !mpanel.classList.contains('open'); mpanel.classList.toggle('open', open); tmenu.setAttribute('aria-expanded', String(open)); });
+  mpanel.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mpanel.classList.contains('open')) { closeMenu(); tmenu.focus(); } });
+  const toTop = (e) => { e.preventDefault(); window.scrollTo({ top: 0 }); closeMenu(); };
+  totop.addEventListener('click', toTop);
+  document.querySelectorAll('[data-top]').forEach((a) => a.addEventListener('click', toTop));
+
+  // escala cada palco para caber na largura disponível.
+  // seções com versão de celular (data-mh) trocam para um palco vertical de 420px abaixo de 760px de largura
+  const wraps = Array.from(document.querySelectorAll('.wrap'));
+  const fit = () => wraps.forEach((w) => {
+    const st = w.firstElementChild, mobile = !!w.dataset.mh && w.clientWidth < 760;
+    const base = mobile ? 420 : 1280, h = Number(mobile ? w.dataset.mh : w.dataset.h);
+    if (st.id === 's3' && st.dataset.mode !== String(mobile)) { st.dataset.mode = String(mobile); mobile ? buildTiles(7, 15) : buildTiles(20, 14); }
+    if (st.id === 's4' && st.dataset.mode !== String(mobile)) { st.dataset.mode = String(mobile); buildPlaques(mobile); }
+    st.classList.toggle('m', mobile);
+    st.style.width = base + 'px';
+    st.style.height = h + 'px';
+    const s = Math.min(mobile ? 1.6 : 1, w.clientWidth / base);
+    st.style.transform = 'scale(' + s + ')';
+    w.style.height = Math.round(h * s) + 'px';
+  });
+  fit();
+  new ResizeObserver(fit).observe(document.body);
+
+  // quem pede menos movimento vê as animações paradas
+  $('all').classList.toggle('paused', reduce);
+})();
+</script>
 </body>
 </html>
