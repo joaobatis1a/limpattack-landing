@@ -17,7 +17,7 @@ Landing page do [LimpAttack](https://github.com/joaobatis1a/limpattack), um RPG 
 ## Seções da página
 
 1. **Hero.** A raposa Nala corre por uma vila noturna com cenário em parallax (montanhas, floresta e casas em velocidades diferentes) e chão de grama em loop. Uma caixa de diálogo de RPG oferece duas escolhas: "Vamos! · Baixar para Windows" e "Quero ver antes · Trailer".
-2. **Trailer e download.** Espaço reservado para o trailer oficial, com uma Bactéria de Resfriado espirrando em cima da tela. Logo abaixo fica a barra de download: o `LimpAttack.exe` e a Mentoria para responsáveis em PDF. Este é o único lugar da página com os arquivos, e o hero leva até ele.
+2. **Trailer e download.** O trailer oficial (1:15, todo em pixel art) toca numa tela com player próprio em pixel: botão de play, barra de progresso em degraus, tempo e tela cheia. Uma Bactéria de Resfriado fica espirrando em cima da tela. Logo abaixo fica a barra de download: o `LimpAttack.exe` e a Mentoria para responsáveis em PDF. Este é o único lugar da página com os arquivos, e o hero leva até ele.
 3. **Sobre o jogo.** Uma mini-batalha por turnos que o visitante joga. Três germes do jogo (Cárie, Mão Podre e Caspa no Cabelo) aparecem com o HP, um golpe e o dano reais do `battleData.py` do jogo. O visitante escolhe um hábito; os multiplicadores de eficácia também são os do jogo (4x quando é o hábito certo). Depois dos três, a tela se fecha em blocos e revela um "PARABÉNS!".
 4. **Equipe.** Uma sala de créditos inspirada no último mapa do jogo: placas com o nome de cada integrante, e a Nala corre de placa em placa mostrando cargo, contribuições e redes sociais.
 5. **FAQ.** Lista de perguntas que abre e fecha, uma resposta por vez.

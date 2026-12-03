@@ -83,16 +83,28 @@ h1{margin:0;font-weight:700;font-size:104px;line-height:1;color:var(--amarelo);t
 
 /* ---------- TRAILER E DOWNLOAD (aprovado) ---------- */
 h2{margin:0;font-weight:700;font-size:64px;line-height:1;color:var(--amarelo);text-shadow:0 4px 0 #3675B8,0 8px 0 #173A5F;}
-.screen{--s:var(--medio);left:240px;top:300px;width:800px;height:450px;box-sizing:border-box;background:#0A1A30;background-image:repeating-linear-gradient(rgba(159,209,248,.06) 0 2px,transparent 2px 6px);z-index:2;display:flex;flex-direction:column;}
+.screen{--s:var(--medio);left:240px;top:290px;width:800px;height:494px;box-sizing:border-box;background:#0A1A30;background-image:repeating-linear-gradient(rgba(159,209,248,.06) 0 2px,transparent 2px 6px);z-index:2;display:flex;flex-direction:column;}
 .screen-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;}
 .play{--b:var(--noite);--s:var(--medio);--w:6px;width:112px;height:112px;background:var(--amarelo);display:flex;align-items:center;justify-content:center;}
 .screen-bar{height:44px;border-top:4px solid var(--azul);display:flex;align-items:center;gap:16px;padding:0 18px;color:var(--claro);font-size:16px;}
 .track{flex:1;height:10px;background:var(--azul);}
+/* player do trailer: o vídeo ocupa a tela 16:9 e a barra de baixo vira o controle */
+.screen-body{position:relative;overflow:hidden;background:#000;}
+.screen-body video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;}
+.screen-body .play{position:relative;z-index:2;border:0;padding:0;cursor:pointer;}
+.screen-body .play:hover{background:#FFE27A;}
+.screen-body .play:focus-visible,.tbtn:focus-visible,.track:focus-visible{outline:3px dashed var(--claro);outline-offset:6px;}
+.screen.tocando .screen-body .play{display:none;}
+.screen-body .vid-click{position:absolute;inset:0;z-index:1;border:0;padding:0;background:transparent;cursor:pointer;}
+.tbtn{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;padding:0;background:transparent;cursor:pointer;}
+.tbtn svg{display:block;}
+.track{cursor:pointer;position:relative;}
+.track i{display:block;height:100%;width:0;background:var(--amarelo);}
 .buy{--b:var(--noite);--s:var(--medio);--w:4px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--amarelo);color:var(--noite);font-weight:700;font-size:21px;padding:14px 18px;margin:4px;}
 .guide{--b:var(--claro);--w:3px;display:block;text-align:center;font-weight:600;font-size:16px;padding:8px 12px;margin:3px;color:var(--claro);}
 .note{margin:0;font-size:15px;line-height:1.4;color:var(--claro);}
 .note b{color:var(--creme);}
-.dlbar{--s:var(--medio);left:76px;right:76px;top:798px;height:100px;box-sizing:border-box;background:var(--creme);color:var(--noite);display:flex;align-items:center;gap:20px;padding:0 24px;}
+.dlbar{--s:var(--medio);left:76px;right:76px;top:826px;height:100px;box-sizing:border-box;background:var(--creme);color:var(--noite);display:flex;align-items:center;gap:20px;padding:0 24px;}
 .dlbar .guide{--b:var(--noite);color:var(--noite);}
 .ic-seta{display:block;flex:0 0 auto;}
 .ic-seta .desce{animation:desce .9s steps(1) infinite;}
@@ -460,7 +472,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #s2.m .t2head h2{font-size:36px;text-shadow:0 3px 0 #3675B8,0 6px 0 #173A5F;}
 #s2.m .t2head .tag{font-size:15px;padding:4px 10px;}
 #s2.m .t2head .lead{font-size:18px;max-width:388px!important;}
-#s2.m .screen{left:16px;top:330px;width:388px;height:218px;}
+#s2.m .screen{left:16px;top:330px;width:388px;height:250px;}
 #s2.m .play{width:64px;height:64px;--w:4px;}
 #s2.m .play svg{width:24px;height:28px;}
 #s2.m .screen-body{gap:10px;}
@@ -470,13 +482,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #s2.m .germ{left:268px;top:-92px;width:88px;height:88px;}
 #s2.m .germ img{width:88px;height:88px;}
 #s2.m .atchim{left:-110px;top:0;}
-#s2.m .dlbar{left:16px;right:16px;top:600px;height:auto;flex-wrap:wrap;padding:16px;gap:12px;}
+#s2.m .dlbar{left:16px;right:16px;top:620px;height:auto;flex-wrap:wrap;padding:16px;gap:12px;}
 #s2.m .dlbar > div{flex:1 1 220px;}
 #s2.m .dlbar > div > div:first-child{font-size:20px!important;}
 #s2.m .dlbar > div > div:last-child{font-size:14px!important;}
 #s2.m .dlbar .buy{flex:1 1 100%;order:3;font-size:19px;}
 #s2.m .dlbar .guide{flex:1 1 100%;order:4;}
-#s2.m .t2note{left:16px!important;top:860px!important;width:388px;}
+#s2.m .t2note{left:16px!important;top:890px!important;width:388px;}
 
 /* ---------- BOTÃO VOLTAR AO TOPO ---------- */
 .totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45;--b:var(--noite);--s:var(--medio);--w:4px;display:flex;align-items:center;gap:8px;border:0;background:var(--amarelo);color:var(--noite);font-family:var(--pixel);font-weight:700;font-size:16px;padding:10px 12px;cursor:pointer;transform:translateY(180%);visibility:hidden;transition:transform .3s steps(3),visibility 0s linear .3s;}
@@ -553,8 +565,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 </div>
 
 <!-- ================= TRAILER E DOWNLOAD (aprovado) ================= -->
-<div class="wrap" data-h="980" data-mh="940" id="trailer">
-  <div class="stage" id="s2" style="height:1000px;">
+<div class="wrap" data-h="1010" data-mh="970" id="trailer">
+  <div class="stage" id="s2" style="height:1030px;">
     <div class="abs" style="left:-1280px;top:0;width:3840px;height:32px;background:var(--chao);"></div>
     <div class="abs" id="steps" style="left:0;top:32px;width:1280px;height:24px;"></div>
     <div class="abs" style="left:180px;top:120px;width:6px;height:6px;background:#9FD1F8;"></div>
@@ -564,16 +576,22 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <div class="abs t2head" style="left:64px;top:104px;display:flex;flex-direction:column;gap:20px;">
       <div class="px tag">Trailer e download</div>
       <h2>Veja a Nala em ação</h2>
-      <p class="lead" style="margin:4px 0 0;max-width:720px;">O trailer oficial chega em breve. O jogo já está pronto: é baixar, abrir e jogar.</p>
+      <p class="lead" style="margin:4px 0 0;max-width:720px;">Assista ao trailer oficial. O jogo já está pronto: é baixar, abrir e jogar.</p>
     </div>
 
-    <div class="abs px screen" role="img" aria-label="Espaço reservado para o trailer, que chega em breve">
+    <div class="abs px screen" id="tela">
       <div class="screen-body">
-        <div class="px play"><svg width="42" height="48" viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="2" height="8" fill="#0E2440"/><rect x="2" y="1" width="2" height="6" fill="#0E2440"/><rect x="4" y="2" width="2" height="4" fill="#0E2440"/><rect x="6" y="3" width="1" height="2" fill="#0E2440"/></svg></div>
-        <div style="font-weight:700;font-size:32px;color:var(--amarelo);">TRAILER EM BREVE</div>
-        <div style="font-size:18px;color:var(--claro);">O trailer oficial do LimpAttack vai passar aqui.</div>
+        <video id="tvid" src="assets/trailer.mp4" poster="assets/trailer_poster.jpg" preload="metadata" playsinline aria-label="Trailer oficial do LimpAttack"></video>
+        <button type="button" class="vid-click" id="tclick" tabindex="-1" aria-hidden="true"></button>
+        <button type="button" class="px play" id="tplay" aria-label="Assistir ao trailer"><svg width="42" height="48" viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="2" height="8" fill="#0E2440"/><rect x="2" y="1" width="2" height="6" fill="#0E2440"/><rect x="4" y="2" width="2" height="4" fill="#0E2440"/><rect x="6" y="3" width="1" height="2" fill="#0E2440"/></svg></button>
       </div>
-      <div class="screen-bar"><span>00:00</span><div class="track"></div><span>--:--</span></div>
+      <div class="screen-bar">
+        <button type="button" class="tbtn" id="tpp" aria-label="Reproduzir"><svg width="14" height="16" viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><g class="ic-play"><rect x="0" y="0" width="2" height="8" fill="#9FD1F8"/><rect x="2" y="1" width="2" height="6" fill="#9FD1F8"/><rect x="4" y="2" width="2" height="4" fill="#9FD1F8"/><rect x="6" y="3" width="1" height="2" fill="#9FD1F8"/></g><g class="ic-pause" style="display:none"><rect x="0" y="0" width="2" height="8" fill="#9FD1F8"/><rect x="5" y="0" width="2" height="8" fill="#9FD1F8"/></g></svg></button>
+        <span id="tcur">00:00</span>
+        <div class="track" id="ttrack" role="slider" tabindex="0" aria-label="Posição do trailer" aria-valuemin="0" aria-valuemax="75" aria-valuenow="0"><i id="tfill"></i></div>
+        <span id="tdur">01:15</span>
+        <button type="button" class="tbtn" id="tfull" aria-label="Tela cheia"><svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="3" height="1" fill="#9FD1F8"/><rect x="0" y="0" width="1" height="3" fill="#9FD1F8"/><rect x="5" y="0" width="3" height="1" fill="#9FD1F8"/><rect x="7" y="0" width="1" height="3" fill="#9FD1F8"/><rect x="0" y="7" width="3" height="1" fill="#9FD1F8"/><rect x="0" y="5" width="1" height="3" fill="#9FD1F8"/><rect x="5" y="7" width="3" height="1" fill="#9FD1F8"/><rect x="7" y="5" width="1" height="3" fill="#9FD1F8"/></svg></button>
+      </div>
       <div class="germ"><div class="atchim" aria-hidden="true"><span class="atchim-box">ATCHIM!</span></div><img src="assets/resfriado.png" alt="A Bactéria de Resfriado sentada em cima da tela, espirrando"></div>
     </div>
 
@@ -586,7 +604,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <a href="downloads/Guia_Mentoria_LimpAttack_PC.pdf" class="px guide" target="_blank" rel="noopener">Mentoria · PDF</a>
       <a href="downloads/LimpAttack.exe" class="px buy" download><svg class="blink" width="12" height="14" viewBox="0 0 6 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="2" height="7" fill="#0E2440"/><rect x="2" y="1" width="2" height="5" fill="#0E2440"/><rect x="4" y="2" width="2" height="3" fill="#0E2440"/></svg>Baixar para Windows</a>
     </div>
-    <p class="abs note t2note" style="left:76px;top:928px;">Se o Windows mostrar um aviso, clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</p>
+    <p class="abs note t2note" style="left:76px;top:956px;">Se o Windows mostrar um aviso, clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</p>
   </div>
 </div>
 
@@ -1204,6 +1222,48 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       if (motionBtn.dataset.on) { save(false); location.reload(); } else { save(true); enableMotion(); }
     });
   }
+})();
+
+/* ---------- player do trailer ---------- */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const v = $('tvid'), tela = $('tela'), fill = $('tfill'), track = $('ttrack'), pp = $('tpp');
+  if (!v) return;
+  const mmss = (t) => { t = Math.max(0, Math.floor(t || 0)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+  const alternar = () => { if (v.paused || v.ended) v.play(); else v.pause(); };
+  const estado = () => {
+    const tocando = !v.paused && !v.ended;
+    tela.classList.toggle('tocando', tocando || v.currentTime > 0);
+    pp.setAttribute('aria-label', tocando ? 'Pausar' : 'Reproduzir');
+    pp.querySelector('.ic-play').style.display = tocando ? 'none' : '';
+    pp.querySelector('.ic-pause').style.display = tocando ? '' : 'none';
+  };
+  const tempo = () => {
+    const d = v.duration || 75;
+    /* a barra anda em degraus de 2%, como o resto do site */
+    fill.style.width = (Math.floor((v.currentTime / d) * 50) * 2) + '%';
+    $('tcur').textContent = mmss(v.currentTime);
+    track.setAttribute('aria-valuenow', Math.floor(v.currentTime));
+  };
+  $('tplay').addEventListener('click', () => v.play());
+  $('tclick').addEventListener('click', alternar);
+  pp.addEventListener('click', alternar);
+  v.addEventListener('play', estado);
+  v.addEventListener('pause', estado);
+  v.addEventListener('ended', () => { estado(); tela.classList.remove('tocando'); v.currentTime = 0; });
+  v.addEventListener('timeupdate', tempo);
+  v.addEventListener('loadedmetadata', () => { $('tdur').textContent = mmss(v.duration); track.setAttribute('aria-valuemax', Math.floor(v.duration)); });
+  const buscar = (x) => { const r = track.getBoundingClientRect(); v.currentTime = Math.min(1, Math.max(0, (x - r.left) / r.width)) * (v.duration || 75); tempo(); };
+  track.addEventListener('click', (e) => buscar(e.clientX));
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { v.currentTime = Math.min(v.duration || 75, v.currentTime + 5); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { v.currentTime = Math.max(0, v.currentTime - 5); e.preventDefault(); }
+  });
+  $('tfull').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (v.requestFullscreen) v.requestFullscreen();
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  });
 })();
 </script>
 </body>
